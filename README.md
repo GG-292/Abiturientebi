@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Abiturientebi
 
-## Getting Started
+Teacher platform: students apply to teachers' group classes, businesses sponsor teachers. See [SPEC.md](SPEC.md).
 
-First, run the development server:
+Stack: Next.js 16 (App Router, `src/proxy.ts`), MongoDB + Mongoose, JWT auth (jose + bcryptjs, httpOnly cookie), Tailwind 4 + shadcn/ui (Base UI), next-intl (ka default, en).
+
+## Setup
 
 ```bash
+cp .env.example .env.local   # fill MONGODB_URI and JWT_SECRET (openssl rand -base64 32)
+npm install
+npm run seed:admin -- admin@example.com "StrongPass123" "Admin"
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Demo mode (no database)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+If `MONGODB_URI` is not set, the app runs on in-memory sample data (`src/lib/mock/store.ts`): 6 teachers, 12 classes, sponsors, enrollments.
+- A yellow banner marks demo mode; `/login` shows one-click demo accounts (teacher, pending teacher, student, business, admin).
+- Teachers can create/edit classes and tick topics; changes reset when the server restarts.
+- Password sign-up/login is disabled in demo mode. Set `MONGODB_URI` to switch to the real database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Layout
 
-## Learn More
+- `src/models` — Mongoose models (User, profiles, Class, Application, Enrollment, Chat, Sponsorship, Review, Notification)
+- `src/lib/auth` — JWT sign/verify (`jwt.ts`, edge-safe, used by proxy), session helpers (`session.ts`: `getCurrentUser`, `requireUser(roles)`)
+- `src/app/api/auth/*` — register / login / logout / me
+- `src/proxy.ts` — optimistic route guard for `/dashboard/*` and `/admin/*`; pages re-check against DB
+- `messages/{ka,en}.json` — translations; locale stored in `locale` cookie
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy (Vercel)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set `MONGODB_URI` and `JWT_SECRET` env vars. In MongoDB Atlas, allow Vercel IPs (or 0.0.0.0/0).

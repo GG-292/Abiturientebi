@@ -1,0 +1,245 @@
+{
+  "common": {
+    "appName": "Abiturientebi",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "dashboard": "Dashboard",
+    "classes": "Classes",
+    "loading": "Loading…",
+    "comingSoon": "Coming soon"
+  },
+  "home": {
+    "title": "Find your teacher. Reach your goal.",
+    "subtitle": "Group classes for school pupils and abiturients, from verified teachers backed by local businesses.",
+    "browse": "Browse classes",
+    "teach": "Teach on Abiturientebi"
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "registerTitle": "Create your account",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "role": "I am a",
+    "roles": {
+      "student": "Student",
+      "teacher": "Teacher",
+      "business": "Business / sponsor",
+      "admin": "Admin"
+    },
+    "companyName": "Company name",
+    "submitLogin": "Log in",
+    "submitRegister": "Create account",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "errors": {
+      "invalid_credentials": "Wrong email or password.",
+      "email_taken": "This email is already registered.",
+      "banned": "This account is blocked.",
+      "validation_error": "Please check the highlighted fields.",
+      "generic": "Something went wrong. Try again.",
+      "demo_mode": "Demo mode: sign-up and password login need a database. Use a demo account below."
+    }
+  },
+  "dashboard": {
+    "hello": "Hello, {name}",
+    "pendingTitle": "Awaiting approval",
+    "pendingBody": "An admin will review your account soon. You can fill in your profile meanwhile; it goes public after approval.",
+    "teacher": {
+      "title": "Teacher dashboard",
+      "classes": "My classes",
+      "applications": "Applications",
+      "timetable": "Timetable",
+      "sponsors": "Sponsors",
+      "chat": "Messages",
+      "newClass": "New class",
+      "noClasses": "No classes yet. Create your first one.",
+      "edit": "Edit",
+      "statusLabel": "Status",
+      "status": {
+        "active": "Active",
+        "hidden": "Hidden",
+        "finished": "Finished"
+      }
+    },
+    "student": {
+      "title": "Student dashboard",
+      "applications": "My applications",
+      "classes": "My classes",
+      "timetable": "My timetable",
+      "chat": "Messages"
+    },
+    "business": {
+      "title": "Business dashboard",
+      "teachers": "Sponsored teachers",
+      "offers": "Offers",
+      "stats": "Reach"
+    },
+    "admin": {
+      "title": "Admin",
+      "pendingTeachers": "Teachers to approve",
+      "pendingBusinesses": "Businesses to approve",
+      "sponsorships": "Sponsorships"
+    }
+  },
+  "catalog": {
+    "subjects": {
+      "math": "Math",
+      "georgian": "Georgian",
+      "english": "English",
+      "russian": "Russian",
+      "german": "German",
+      "physics": "Physics",
+      "chemistry": "Chemistry",
+      "biology": "Biology",
+      "history": "History",
+      "geography": "Geography",
+      "civics": "Civics",
+      "informatics": "Informatics",
+      "other": "Other"
+    },
+    "levels": {
+      "1": "Grade 1",
+      "2": "Grade 2",
+      "3": "Grade 3",
+      "4": "Grade 4",
+      "5": "Grade 5",
+      "6": "Grade 6",
+      "7": "Grade 7",
+      "8": "Grade 8",
+      "9": "Grade 9",
+      "10": "Grade 10",
+      "11": "Grade 11",
+      "12": "Grade 12",
+      "abiturient": "Abiturient (national exams)"
+    },
+    "formats": {
+      "online": "Online",
+      "offline": "In person"
+    },
+    "days": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "daysShort": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "classForm": {
+    "newTitle": "New class",
+    "editTitle": "Edit class",
+    "sections": {
+      "basics": "Basics",
+      "where": "Where",
+      "schedule": "Schedule",
+      "seats": "Seats and price",
+      "syllabus": "Syllabus"
+    },
+    "title": "Class title",
+    "subject": "Subject",
+    "targetLevel": "Grade / level",
+    "description": "Description",
+    "format": "Format",
+    "city": "City",
+    "address": "Address",
+    "meetingInfo": "Meeting link or details",
+    "privateHint": "Shown only to approved students.",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "slots": "Weekly sessions",
+    "day": "Day",
+    "from": "From",
+    "to": "To",
+    "addSlot": "Add session",
+    "remove": "Remove",
+    "capacity": "Capacity (students)",
+    "price": "Price per month (₾)",
+    "priceHint": "0 = free. Payment happens outside the platform.",
+    "topic": "Topic",
+    "newTopic": "New topic",
+    "addTopic": "Add topic",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "create": "Create class",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "validation_error": "Please fix the highlighted fields.",
+      "not_found": "Class not found.",
+      "end_before_start": "End must be after start.",
+      "slots_required": "Add at least one session.",
+      "city_required": "City is required for in-person classes.",
+      "capacity_below_active": "Capacity can't be lower than active students.",
+      "invalid": "Check this field.",
+      "too_short": "Too short (min 3 characters).",
+      "too_long": "Too long.",
+      "invalid_date": "Pick a date.",
+      "invalid_number": "Enter a number.",
+      "capacity_range": "Between 1 and 500.",
+      "invalid_time": "Use HH:MM."
+    }
+  },
+  "classes": {
+    "title": "Classes",
+    "search": "Search",
+    "searchPlaceholder": "Class title or teacher name",
+    "subject": "Subject",
+    "level": "Grade / level",
+    "format": "Format",
+    "city": "City",
+    "any": "Any",
+    "apply": "Search",
+    "reset": "Reset",
+    "results": "{count, plural, =0 {No classes} one {# class} other {# classes}}",
+    "empty": "No classes match these filters yet.",
+    "pagination": "Pages",
+    "seats": "Students",
+    "seatsValue": "{active} / {capacity}",
+    "full": "Full",
+    "pricePerMonth": "{price} ₾ / month",
+    "free": "Free",
+    "topicsCount": "{count, plural, one {# topic} other {# topics}}",
+    "sponsoredBy": "Sponsored by",
+    "schedule": "Schedule",
+    "dates": "{start} → {end}",
+    "syllabus": "Syllabus",
+    "progress": "Progress",
+    "done": "done",
+    "noTopics": "No topics added yet.",
+    "meetingInfo": "Meeting",
+    "address": "Address",
+    "editClass": "Edit class",
+    "loginToApply": "Log in to apply",
+    "applyCta": "Apply",
+    "joinWaitlist": "Join waitlist",
+    "soon": "soon",
+    "privateAfterApproval": "Address / meeting link is shared after the teacher approves you."
+  },
+  "demo": {
+    "banner": "Demo mode — sample data, no database. Changes reset on restart.",
+    "login": "Try a demo account",
+    "accountsTitle": "Demo accounts",
+    "accountsBody": "Sign in as a sample user to explore each role.",
+    "roles": {
+      "teacher": "Teacher",
+      "pendingTeacher": "Teacher (awaiting approval)",
+      "student": "Student",
+      "business": "Business",
+      "admin": "Admin"
+    }
+  }
+}
