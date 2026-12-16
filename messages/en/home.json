@@ -1,6 +1,58 @@
 {
-  "title": "Find your teacher. Reach your goal.",
-  "subtitle": "Group classes for school pupils and abiturients, from verified teachers backed by local businesses.",
-  "browse": "Browse classes",
-  "teach": "Teach on Abiturientebi"
+  "hero": {
+    "title": "Group lessons for school pupils and abiturients",
+    "subtitle": "Pick a group by subject, schedule, open seats and price. Every teacher is checked by an admin before they can publish.",
+    "browse": "Browse groups",
+    "teach": "Teach here"
+  },
+  "timetable": {
+    "title": "Weekly schedule",
+    "hint": "Abiturient and other open groups",
+    "emptyTitle": "No open groups yet",
+    "emptyBody": "As soon as teachers publish groups, their schedule will appear here.",
+    "more": "{count} more sessions — all groups"
+  },
+  "featured": {
+    "title": "Starting soon",
+    "all": "All groups ({count})"
+  },
+  "subjects": {
+    "title": "Pick a subject",
+    "abiturientTitle": "Abiturient",
+    "abiturientBody": "National exam preparation, in every subject",
+    "abiturientCta": "See groups",
+    "openCount": "{count, plural, one {# open group} other {# open groups}}"
+  },
+  "how": {
+    "title": "How it works",
+    "steps": {
+      "find": {
+        "title": "Find a group",
+        "body": "Search by subject, grade, city or online format. You see the schedule, open seats, price and syllabus."
+      },
+      "apply": {
+        "title": "Apply",
+        "body": "Apply to the specific group whose schedule fits you."
+      },
+      "approved": {
+        "title": "The teacher approves you",
+        "body": "Once approved, you see the address or online meeting link and can message the teacher in chat."
+      }
+    },
+    "paymentTitle": "You pay the teacher directly.",
+    "paymentBody": "The monthly price is shown for information; the platform takes no payments.",
+    "verifiedTitle": "Teachers are checked.",
+    "verifiedBody": "An admin approves each teacher account before their groups appear in search.",
+    "soon": "Coming soon"
+  },
+  "sponsors": {
+    "title": "Businesses backing teachers",
+    "body": "Local businesses sponsor teachers, and their name is shown on those teachers' groups.",
+    "teacherCount": "{count, plural, one {# teacher} other {# teachers}}"
+  },
+  "teachCta": {
+    "title": "Do you teach? Publish your group",
+    "body": "Create an account, wait for admin approval, then publish groups with a schedule, seat count and syllabus.",
+    "action": "Sign up as a teacher"
+  }
 }

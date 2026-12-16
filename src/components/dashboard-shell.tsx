@@ -1,10 +1,11 @@
 import { getTranslations } from "next-intl/server";
+import { Clock } from "lucide-react";
 import type { CurrentUser } from "@/lib/auth/session";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ComingSoonList, type SoonItem } from "./dashboard/coming-soon-list";
 
 /**
- * Shared dashboard frame: greeting, pending-approval banner, real content (children),
- * then placeholder cards for sections not built yet.
+ * Shared dashboard frame: greeting, pending-approval notice, real content (children),
+ * and a compact list of sections that are not built yet (beside the content on wide screens).
  */
 export async function DashboardShell({
   user,
@@ -14,32 +15,35 @@ export async function DashboardShell({
 }: {
   user: CurrentUser;
   title: string;
-  sections: string[];
+  sections: SoonItem[];
   children?: React.ReactNode;
 }) {
   const t = await getTranslations("dashboard");
-  const c = await getTranslations("common");
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10">
-      <div>
+    <section className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:py-10">
+      <header className="flex flex-col gap-1 border-b pb-5">
+        <h1 className="text-2xl font-semibold sm:text-3xl">{t("hello", { name: user.name })}</h1>
         <p className="text-sm text-muted-foreground">{title}</p>
-        <h1 className="text-2xl font-semibold">{t("hello", { name: user.name })}</h1>
-      </div>
+      </header>
       {user.status === "pending" && (
-        <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
-          <p className="font-medium">{t("pendingTitle")}</p>
-          <p className="text-sm">{t("pendingBody")}</p>
+        <div role="status" className="flex gap-3 rounded-xl border border-warning/30 bg-warning-soft p-4 text-warning-foreground">
+          <Clock className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <div>
+            <p className="font-medium">{t("pendingTitle")}</p>
+            <p className="mt-0.5 text-sm text-pretty">{t("pendingBody")}</p>
+          </div>
         </div>
       )}
-      {children}
-      {sections.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sections.map((s) => (
-            <Card key={s}>
-              <CardHeader><CardTitle>{s}</CardTitle></CardHeader>
-              <CardContent className="text-sm text-muted-foreground">{c("comingSoon")}</CardContent>
-            </Card>
-          ))}
+      {children ? (
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+          <div className="flex min-w-0 flex-col gap-8">{children}</div>
+          <aside className="lg:sticky lg:top-20">
+            <ComingSoonList items={sections} />
+          </aside>
+        </div>
+      ) : (
+        <div className="max-w-md">
+          <ComingSoonList items={sections} />
         </div>
       )}
     </section>

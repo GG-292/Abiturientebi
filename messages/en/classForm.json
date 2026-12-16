@@ -51,5 +51,9 @@
     "invalid_number": "Enter a number.",
     "capacity_range": "Between 1 and 500.",
     "invalid_time": "Use HH:MM."
-  }
+  },
+  "hour": "Hour",
+  "minute": "Minute",
+  "creating": "Creating…",
+  "saving": "Saving…"
 }

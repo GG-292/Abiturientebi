@@ -1,7 +1,7 @@
 {
   "hello": "Hello, {name}",
   "pendingTitle": "Awaiting approval",
-  "pendingBody": "An admin will review your account soon. You can fill in your profile meanwhile; it goes public after approval.",
+  "pendingBody": "An admin is reviewing your account. You can already create classes; they become public once your account is approved.",
   "teacher": {
     "title": "Teacher dashboard",
     "classes": "My classes",
@@ -24,7 +24,13 @@
     "applications": "My applications",
     "classes": "My classes",
     "timetable": "My timetable",
-    "chat": "Messages"
+    "chat": "Messages",
+    "browseTitle": "Find a class",
+    "browseBody": "Search group classes by subject, grade and city. Applying to a class is coming soon.",
+    "browse": "Browse classes",
+    "upcoming": "Upcoming classes",
+    "upcomingEmpty": "No open classes right now.",
+    "seeAll": "See all"
   },
   "business": {
     "title": "Business dashboard",
@@ -37,5 +43,8 @@
     "pendingTeachers": "Teachers to approve",
     "pendingBusinesses": "Businesses to approve",
     "sponsorships": "Sponsorships"
-  }
+  },
+  "soonTitle": "Coming soon",
+  "soonBody": "These parts of your dashboard are not built yet.",
+  "soon": "Soon"
 }

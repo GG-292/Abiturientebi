@@ -117,9 +117,13 @@ const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export const PAGE_SIZE = 12;
 
 /** Public search: active classes of approved teachers only. */
-export async function searchClasses(f: {
+type SearchFilters = {
   q?: string; subject?: string; level?: string; format?: string; city?: string; page: number;
-}) {
+  /** soon = earliest start (default), price = lowest monthly price, seats = most seats left. */
+  sort?: "soon" | "price" | "seats";
+};
+
+export async function searchClasses(f: SearchFilters) {
   if (isMockMode()) return mockSearch(f);
   await connectDB();
   const activeTeacherIds = await UserModel.find({ role: "teacher", status: "active" }).distinct("_id");
@@ -137,8 +141,18 @@ export async function searchClasses(f: {
     const nameMatches = await UserModel.find({ _id: { $in: activeTeacherIds }, name: rx }).distinct("_id");
     filter.$or = [{ title: rx }, { description: rx }, { teacherId: { $in: nameMatches } }];
   }
+  const sortStage: Record<string, 1 | -1> =
+    f.sort === "price" ? { pricePerMonth: 1, startDate: 1, _id: 1 }
+    : f.sort === "seats" ? { seatsLeft: -1, startDate: 1, _id: 1 }
+    : { startDate: 1, _id: 1 };
   const [docs, total] = await Promise.all([
-    ClassModel.find(filter).sort({ startDate: 1, _id: 1 }).skip((f.page - 1) * PAGE_SIZE).limit(PAGE_SIZE).lean(),
+    ClassModel.aggregate([
+      { $match: filter },
+      { $addFields: { seatsLeft: { $subtract: ["$capacity", { $ifNull: ["$activeCount", 0] }] } } },
+      { $sort: sortStage },
+      { $skip: (f.page - 1) * PAGE_SIZE },
+      { $limit: PAGE_SIZE },
+    ]),
     ClassModel.countDocuments(filter),
   ]);
   const classes = docs.map((d) => toClassView(d as LeanClass));
@@ -183,7 +197,9 @@ export async function getUserStatus(userId: string) {
   return (await UserModel.findById(userId).select("status").lean())?.status ?? null;
 }
 
-async function mockSearch(f: { q?: string; subject?: string; level?: string; format?: string; city?: string; page: number }) {
+const seatsLeft = (c: { capacity: number; activeCount?: number }) => c.capacity - (c.activeCount ?? 0);
+
+async function mockSearch(f: SearchFilters) {
   const st = mockStore();
   const today = new Date(new Date().toISOString().slice(0, 10));
   const activeTeachers = new Set(st.users.filter((u) => u.role === "teacher" && u.status === "active").map((u) => u.id));
@@ -196,7 +212,13 @@ async function mockSearch(f: { q?: string; subject?: string; level?: string; for
     .filter((c) => !f.format || c.format === f.format)
     .filter((c) => !f.city || c.city.toLowerCase() === f.city.toLowerCase())
     .filter((c) => !q || c.title.toLowerCase().includes(q) || (c.description ?? "").toLowerCase().includes(q) || nameOf(String(c.teacherId)).includes(q))
-    .sort((a, b) => +a.startDate - +b.startDate);
+    .sort((a, b) => {
+      const bySort =
+        f.sort === "price" ? (a.pricePerMonth ?? 0) - (b.pricePerMonth ?? 0)
+        : f.sort === "seats" ? seatsLeft(b) - seatsLeft(a)
+        : 0;
+      return bySort || +a.startDate - +b.startDate;
+    });
   const classes = matched.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE).map((d) => toClassView(d as LeanClass));
   const teacherIds = [...new Set(classes.map((c) => c.teacherId))];
   const [teachers, sponsors] = await Promise.all([getTeacherSummaries(teacherIds), getSponsorsByTeacher(teacherIds)]);

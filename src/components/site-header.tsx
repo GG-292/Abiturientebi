@@ -2,30 +2,34 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getSession } from "@/lib/auth/session";
 import { LocaleSwitcher } from "./locale-switcher";
-import { LogoutButton } from "./logout-button";
-import { buttonVariants } from "@/components/ui/button";
+import { HeaderNav } from "./shell/header-nav";
 
 export async function SiteHeader() {
   const [t, session] = await Promise.all([getTranslations("common"), getSession()]);
   return (
-    <header className="border-b">
-      <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 sm:flex-nowrap sm:gap-4">
-        <Link href="/" className="mr-auto font-semibold sm:mr-0">{t("appName")}</Link>
-        <nav className="order-last flex w-full items-center gap-1 text-sm sm:order-none sm:w-auto sm:flex-1">
-          <Link href="/classes" className={buttonVariants({ variant: "ghost", size: "sm" })}>{t("classes")}</Link>
-        </nav>
-        <LocaleSwitcher />
-        {session ? (
-          <>
-            <Link href="/dashboard" className={buttonVariants({ variant: "outline", size: "sm" })}>{t("dashboard")}</Link>
-            <LogoutButton label={t("logout")} />
-          </>
-        ) : (
-          <>
-            <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>{t("login")}</Link>
-            <Link href="/register" className={buttonVariants({ size: "sm" })}>{t("register")}</Link>
-          </>
-        )}
+    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/85">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-4">
+        <Link
+          href="/"
+          className="mr-auto shrink-0 rounded-sm font-heading text-lg font-semibold tracking-tight text-primary sm:mr-2"
+        >
+          {t("appName")}
+        </Link>
+        <HeaderNav
+          signedIn={!!session}
+          labels={{
+            classes: t("classes"),
+            dashboard: t("dashboard"),
+            login: t("login"),
+            register: t("register"),
+            logout: t("logout"),
+            menu: t("menu"),
+            closeMenu: t("closeMenu"),
+            language: t("language"),
+            mainNav: t("mainNav"),
+          }}
+          localeSwitcher={<LocaleSwitcher />}
+        />
       </div>
     </header>
   );

@@ -6,5 +6,16 @@
   "dashboard": "პანელი",
   "classes": "ჯგუფები",
   "loading": "იტვირთება…",
-  "comingSoon": "მალე"
+  "comingSoon": "მალე",
+  "menu": "მენიუ",
+  "closeMenu": "მენიუს დახურვა",
+  "mainNav": "მთავარი",
+  "language": "ენა",
+  "switchLanguage": "ენის შეცვლა: ინგლისური",
+  "errorTitle": "რაღაც შეცდომა მოხდა",
+  "errorBody": "სცადე თავიდან. თუ განმეორდა, შეამოწმე სერვერის ლოგები.",
+  "errorDbTitle": "ბაზა არ არის დაკავშირებული",
+  "errorDbBody": "ამ გვერდს MongoDB სჭირდება. დაამატე MONGODB_URI ფაილში .env.local და გადატვირთე dev სერვერი.",
+  "tryAgain": "თავიდან ცდა",
+  "goHome": "მთავარ გვერდზე"
 }

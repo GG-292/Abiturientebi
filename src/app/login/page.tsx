@@ -8,7 +8,7 @@ export default function LoginPage() {
     ? DEMO_ACCOUNTS.map((a) => ({ ...a, name: mockStore().users.find((u) => u.id === a.id)?.name ?? a.id }))
     : null;
   return (
-    <div className="px-4 pb-12">
+    <div className="min-h-[calc(100dvh-5.5rem)] px-4 pb-12">
       <Suspense><AuthForm mode="login" /></Suspense>
       {demo && <DemoAccounts accounts={demo} />}
     </div>

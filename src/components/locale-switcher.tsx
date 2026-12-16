@@ -1,11 +1,13 @@
 "use client";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { Globe } from "lucide-react";
 import { setLocale } from "@/i18n/actions";
 import { Button } from "@/components/ui/button";
 
 export function LocaleSwitcher() {
+  const t = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -14,11 +16,13 @@ export function LocaleSwitcher() {
     <Button
       variant="ghost"
       size="sm"
+      className="h-10 text-muted-foreground sm:h-7"
       disabled={pending}
       onClick={() => start(async () => { await setLocale(next); router.refresh(); })}
-      aria-label={`Switch language to ${next.toUpperCase()}`}
+      aria-label={t("switchLanguage")}
     >
-      {next === "en" ? "EN" : "ქარ"}
+      <Globe aria-hidden />
+      <span lang={next}>{next === "en" ? "EN" : "ქარ"}</span>
     </Button>
   );
 }

@@ -20,3 +20,6 @@ export function formatDateRange(start: string, end: string, locale: string) {
 export function formatPrice(amount: number) {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount);
 }
+
+/** Keep " — " attached to the word before it so a line never starts with a dash. */
+export const glueDash = (s: string) => s.replace(/ ([—–]) /g, " $1 ");

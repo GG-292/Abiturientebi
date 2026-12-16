@@ -1,6 +1,6 @@
 {
   "banner": "Demo mode — sample data, no database. Changes reset on restart.",
-  "login": "Try a demo account",
+  "login": "Demo accounts",
   "accountsTitle": "Demo accounts",
   "accountsBody": "Sign in as a sample user to explore each role.",
   "roles": {
@@ -9,5 +9,6 @@
     "student": "Student",
     "business": "Business",
     "admin": "Admin"
-  }
+  },
+  "bannerShort": "Demo · sample data"
 }

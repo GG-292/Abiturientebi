@@ -58,5 +58,7 @@ export const classSearchSchema = z.object({
   level: z.enum(LEVELS).optional().catch(undefined),
   format: z.enum(FORMATS).optional().catch(undefined),
   city: z.string().trim().max(60).optional().catch(undefined),
+  sort: z.enum(["soon", "price", "seats"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(1000).default(1).catch(1),
 });
+export type ClassSort = "soon" | "price" | "seats";

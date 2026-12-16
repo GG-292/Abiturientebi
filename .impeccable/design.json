@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T00:00:00Z",
+  "title": "Design System: Abiturientebi",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "School-Ink Navy", "canonical": "oklch(0.36 0.12 262)", "tonalRamp": ["oklch(0.18 0.06 262)", "oklch(0.26 0.09 262)", "oklch(0.36 0.12 262)", "oklch(0.48 0.12 262)", "oklch(0.6 0.1 262)", "oklch(0.72 0.07 262)", "oklch(0.85 0.04 262)", "oklch(0.95 0.015 262)"] },
+      "ring": { "role": "primary", "displayName": "Focus Navy", "canonical": "oklch(0.55 0.13 262)" },
+      "background": { "role": "neutral", "displayName": "Cool Paper", "canonical": "oklch(0.992 0.003 250)" },
+      "card": { "role": "neutral", "displayName": "Sheet White", "canonical": "oklch(1 0 0)" },
+      "foreground": { "role": "neutral", "displayName": "Navy Black", "canonical": "oklch(0.22 0.03 262)" },
+      "muted-foreground": { "role": "neutral", "displayName": "Pencil Grey", "canonical": "oklch(0.48 0.025 260)" },
+      "muted": { "role": "neutral", "displayName": "Wash", "canonical": "oklch(0.965 0.006 250)" },
+      "secondary": { "role": "neutral", "displayName": "Blue Wash", "canonical": "oklch(0.955 0.012 255)" },
+      "border": { "role": "neutral", "displayName": "Rule Line", "canonical": "oklch(0.905 0.012 255)" },
+      "grid-rule": { "role": "neutral", "displayName": "Grid Rule", "canonical": "oklch(0.36 0.12 262 / 0.07)" },
+      "success": { "role": "secondary", "displayName": "Status Green", "canonical": "oklch(0.5 0.11 155)" },
+      "warning": { "role": "secondary", "displayName": "Exam Amber", "canonical": "oklch(0.62 0.14 70)", "tonalRamp": ["oklch(0.3 0.06 60)", "oklch(0.38 0.08 60)", "oklch(0.5 0.12 65)", "oklch(0.62 0.14 70)", "oklch(0.74 0.12 75)", "oklch(0.85 0.08 80)", "oklch(0.92 0.06 85)", "oklch(0.96 0.045 85)"] },
+      "destructive": { "role": "secondary", "displayName": "Error Red", "canonical": "oklch(0.55 0.2 27)" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home hero headline only (Persuade mode)." },
+      "headline": { "displayName": "Headline", "purpose": "Page h1s and home section h2s." },
+      "title": { "displayName": "Title", "purpose": "Dashboard card titles, step titles, timetable caption." },
+      "body": { "displayName": "Body", "purpose": "Content and controls." },
+      "label": { "displayName": "Label", "purpose": "Meta lines, weekday heads, badges." },
+      "figure": { "displayName": "Figure", "purpose": "Prices and seat counts, always tabular." }
+    },
+    "shadows": [
+      { "name": "timetable-sheet", "value": "0 1px 2px oklch(0.36 0.12 262 / 0.06), 0 8px 24px -12px oklch(0.36 0.12 262 / 0.18)", "purpose": "Lifts the home weekly timetable like a pinned sheet." },
+      { "name": "raised-panel", "value": "0 8px 24px -16px oklch(0.22 0.03 262 / 0.25)", "purpose": "Auth card and error panel." },
+      { "name": "menu-drop", "value": "0 12px 24px -12px oklch(0.22 0.03 262 / 0.18)", "purpose": "Mobile nav sheet under the sticky header." }
+    ],
+    "motion": [
+      { "name": "state-quick", "value": "150ms ease-out", "purpose": "Arrow nudge, timetable block lift, colour changes." },
+      { "name": "press", "value": "translateY(1px)", "purpose": "Pressed buttons and phone agenda rows." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "40rem" },
+      { "name": "md", "value": "48rem" },
+      { "name": "lg", "value": "64rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary-lg",
+      "description": "Main call to action; navy fill, 0.5rem corners.",
+      "html": "<button class=\"ds-btn-primary\">ჯგუფების ნახვა</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; gap:6px; height:2.25rem; padding:0 10px; border:1px solid transparent; border-radius:0.5rem; background:var(--primary, oklch(0.36 0.12 262)); color:var(--primary-foreground, oklch(0.985 0.005 250)); font:500 0.875rem 'Noto Sans Georgian', sans-serif; cursor:pointer; transition:background 150ms ease-out; } .ds-btn-primary:hover { background:oklch(0.36 0.12 262 / 0.8); } .ds-btn-primary:focus-visible { outline:none; box-shadow:0 0 0 3px oklch(0.55 0.13 262 / 0.5); } .ds-btn-primary:active { transform:translateY(1px); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action beside a primary.",
+      "html": "<button class=\"ds-btn-outline\">ასწავლე აქ</button>",
+      "css": ".ds-btn-outline { display:inline-flex; align-items:center; height:2.25rem; padding:0 10px; border:1px solid oklch(0.905 0.012 255); border-radius:0.5rem; background:oklch(0.992 0.003 250); color:oklch(0.22 0.03 262); font:500 0.875rem 'Noto Sans Georgian', sans-serif; cursor:pointer; transition:background 150ms ease-out; } .ds-btn-outline:hover { background:oklch(0.965 0.006 250); } .ds-btn-outline:focus-visible { outline:none; border-color:oklch(0.55 0.13 262); box-shadow:0 0 0 3px oklch(0.55 0.13 262 / 0.5); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Transparent field with a 1px stroke and navy caret.",
+      "html": "<input class=\"ds-input\" placeholder=\"ძებნა\" />",
+      "css": ".ds-input { height:2rem; width:240px; padding:4px 10px; border:1px solid oklch(0.87 0.015 255); border-radius:0.5rem; background:transparent; color:oklch(0.22 0.03 262); caret-color:oklch(0.36 0.12 262); font:400 0.875rem 'Noto Sans Georgian', sans-serif; outline:none; transition:border-color 150ms; } .ds-input::placeholder { color:oklch(0.48 0.025 260); } .ds-input:focus-visible { border-color:oklch(0.55 0.13 262); box-shadow:0 0 0 3px oklch(0.55 0.13 262 / 0.5); }"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "description": "Sticky 56px header with serif navy wordmark.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-nav-mark\">აბიტურიენტები</a><nav><a>ჯგუფები</a><a>შესვლა</a></nav></header>",
+      "css": ".ds-nav { display:flex; align-items:center; gap:16px; height:56px; padding:0 16px; border-bottom:1px solid oklch(0.905 0.012 255); background:oklch(0.992 0.003 250 / 0.9); backdrop-filter:blur(4px); font:400 0.875rem 'Noto Sans Georgian', sans-serif; } .ds-nav-mark { margin-right:auto; font:600 1.125rem 'Noto Serif Georgian', serif; letter-spacing:-0.025em; color:oklch(0.36 0.12 262); } .ds-nav nav { display:flex; gap:16px; } .ds-nav nav a { color:oklch(0.22 0.03 262); cursor:pointer; } .ds-nav nav a:hover { color:oklch(0.36 0.12 262); }"
+    },
+    {
+      "name": "Subject Chip",
+      "kind": "chip",
+      "refersTo": "subject-chip",
+      "description": "Subject shortcut with its ink dot; the ink never colours the text.",
+      "html": "<a class=\"ds-chip\"><span class=\"ds-chip-dot\"></span>მათემატიკა</a>",
+      "css": ".ds-chip { display:inline-flex; align-items:center; gap:8px; min-height:2.75rem; padding:0 14px; border:1px solid oklch(0.905 0.012 255); border-radius:0.4rem; background:#fff; color:oklch(0.22 0.03 262); font:400 0.875rem 'Noto Sans Georgian', sans-serif; cursor:pointer; transition:background 150ms, border-color 150ms; } .ds-chip:hover { border-color:oklch(0.36 0.12 262 / 0.4); background:oklch(0.955 0.012 255); } .ds-chip-dot { width:8px; height:8px; border-radius:50%; background:oklch(0.55 0.15 262); }"
+    },
+    {
+      "name": "Soon Tag",
+      "kind": "chip",
+      "refersTo": "soon-tag",
+      "description": "Marks an unbuilt feature.",
+      "html": "<span class=\"ds-soon\">მალე</span>",
+      "css": ".ds-soon { display:inline-block; padding:2px 8px; border-radius:9999px; background:oklch(0.965 0.006 250); color:oklch(0.48 0.025 260); font:400 0.75rem 'Noto Sans Georgian', sans-serif; }"
+    },
+    {
+      "name": "Seat Meter",
+      "kind": "custom",
+      "description": "Honest seat count; navy fill, amber only when full.",
+      "html": "<div class=\"ds-seat\"><div class=\"ds-seat-row\"><span>ადგილები</span><b>6/8</b></div><div class=\"ds-seat-track\"><div class=\"ds-seat-fill\"></div></div><p>2 ადგილი დარჩა</p></div><div class=\"ds-seat ds-seat-full\"><div class=\"ds-seat-row\"><span>ადგილები</span><b>8/8</b></div><div class=\"ds-seat-track\"><div class=\"ds-seat-fill\" style=\"width:100%\"></div></div><p>სავსეა, მოლოდინის სია</p></div>",
+      "css": ".ds-seat { width:200px; margin-bottom:12px; font:400 0.875rem 'Noto Sans Georgian', sans-serif; font-variant-numeric:tabular-nums; } .ds-seat-row { display:flex; justify-content:space-between; } .ds-seat-row span { color:oklch(0.48 0.025 260); } .ds-seat-row b { font-weight:500; } .ds-seat-track { height:6px; margin:4px 0; border-radius:9999px; background:oklch(0.965 0.006 250); } .ds-seat-fill { width:75%; height:100%; border-radius:9999px; background:oklch(0.36 0.12 262); } .ds-seat p { margin:0; font-size:0.75rem; color:oklch(0.48 0.025 260); } .ds-seat-full .ds-seat-row b, .ds-seat-full p { color:oklch(0.38 0.08 60); font-weight:500; } .ds-seat-full .ds-seat-track { background:oklch(0.96 0.045 85); } .ds-seat-full .ds-seat-fill { background:oklch(0.62 0.14 70); }"
+    },
+    {
+      "name": "Timetable Block",
+      "kind": "custom",
+      "description": "Home-only weekly timetable on squared paper; block tinted by subject ink.",
+      "html": "<div class=\"ds-tt\"><a class=\"ds-tt-block\"><span class=\"ds-tt-head\"><span class=\"ds-tt-dot\"></span>მათემატიკა</span><span class=\"ds-tt-meta\">18:00–19:30</span><span class=\"ds-tt-meta\">თბილისი</span></a></div>",
+      "css": ".ds-tt { position:relative; width:180px; height:120px; border:1px solid oklch(0.905 0.012 255); border-radius:0.5rem; background-color:#fff; background-image:linear-gradient(oklch(0.36 0.12 262 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.36 0.12 262 / 0.07) 1px, transparent 1px); background-size:20px 20px; box-shadow:0 1px 2px oklch(0.36 0.12 262 / 0.06), 0 8px 24px -12px oklch(0.36 0.12 262 / 0.18); } .ds-tt-block { position:absolute; top:21px; left:3px; right:3px; height:58px; padding:4px 6px; border:1px solid color-mix(in oklch, oklch(0.55 0.15 262) 45%, white); border-radius:0.4rem; background:color-mix(in oklch, oklch(0.55 0.15 262) 13%, white); font:400 0.75rem/1.25 'Noto Sans Georgian', sans-serif; color:oklch(0.22 0.03 262); cursor:pointer; transition:box-shadow 150ms ease-out, transform 150ms ease-out; } .ds-tt-block:hover { transform:translateY(-1px); box-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1); } .ds-tt-head { display:flex; align-items:center; gap:4px; font-weight:600; } .ds-tt-dot { width:6px; height:6px; border-radius:50%; background:oklch(0.55 0.15 262); } .ds-tt-meta { display:block; color:oklch(0.48 0.025 260); font-variant-numeric:tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Exam-Sheet Timetable",
+    "overview": "A clean academic world: cool white paper, school-ink navy, Georgian serif headings over a Georgian sans body. The page reads like a printed exam sheet and a class timetable pinned to a notice board. Facts carry the design: schedule, seats, price, verification and syllabus progress are set plainly and in tabular figures, never decorated.\n\nTwo modes share one system. Persuade (home only) is allowed a larger display headline, the grid-paper weekly timetable, a solid navy abiturient panel and the ruled how-it-works steps. Operate (catalog, class detail, dashboards, forms, auth) is dense, flat and quiet: cards, tables of facts, muted meta lines, no ornament.",
+    "keyCharacteristics": [
+      "Cool near-white ground, white cards, one navy ink; colour elsewhere is status or subject, never decoration.",
+      "Serif for headings and the wordmark, sans for everything you read or operate.",
+      "Tabular numerals on every time, date, price, seat and count.",
+      "Honest states: full is amber, finished and hidden are muted, unbuilt is labelled \"მალე\"."
+    ],
+    "rules": [
+      { "name": "The Dot-Only Rule", "body": "Subject inks mark a subject with a dot or a timetable tint. They never colour text, buttons or borders elsewhere.", "section": "colors" },
+      { "name": "The Amber Means Waiting Rule", "body": "Amber appears only where someone is waiting: a full group (waitlist) or an account pending approval. Not for emphasis, not for errors.", "section": "colors" },
+      { "name": "The Finished Is Not an Error Rule", "body": "Finished and hidden groups use muted wash, muted text and dashed or plain outline badges. Never red; destructive is reserved for real failures and destructive actions.", "section": "colors" },
+      { "name": "The Tabular Figures Rule", "body": "Global tnum is off; every time, date range, price, seat, count and rating opts in with tabular-nums.", "section": "typography" },
+      { "name": "The Unbroken Slot Rule", "body": "A schedule slot (\"ორშ 18:00–19:30\") never wraps between day and time, and a spaced dash is glued to the word before it (glueDash) so no line starts with a dash. Dates are \"17 ოქტ – 5 მაი 2027\", year shown only when needed.", "section": "typography" },
+      { "name": "The Sheet, Not Shadow Rule", "body": "Cards in lists carry no shadow; hover changes the fill, not the elevation. Only a timetable block lifts on hover (1px, small shadow).", "section": "elevation" }
+    ],
+    "dos": [
+      "Do call product groups ჯგუფი / ჯგუფები; კლასი means school grade only.",
+      "Do label every unbuilt feature (applications, chat, timetable, reviews) with a \"მალე\"/soon tag instead of implying it works.",
+      "Do set times, dates, prices, seats and counts in tabular figures.",
+      "Do keep sponsor credit visible but quieter than class facts (0.8125rem, muted, names in foreground).",
+      "Do keep every existing section and control reachable in every mode and breakpoint when refactoring a screen."
+    ],
+    "donts": [
+      "Don't use the grid-paper texture anywhere but the home weekly timetable.",
+      "Don't colour text with subject inks.",
+      "Don't use amber for emphasis or red for finished/hidden groups.",
+      "Don't bring Persuade devices (display headline, navy panel, grid paper) into Operate screens.",
+      "Don't present demo numbers, ratings or sponsors as real."
+    ]
+  }
+}

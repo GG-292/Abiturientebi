@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2, ShieldCheck } from "lucide-react";
 
 type Mode = "login" | "register";
 const ROLES = ["student", "teacher", "business"] as const;
@@ -53,9 +54,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <Card className="mx-auto mt-12 w-full max-w-md">
+    <Card className="mx-auto mt-8 w-full max-w-md shadow-[0_8px_24px_-16px_oklch(0.22_0.03_262/0.25)] sm:mt-12">
       <CardHeader>
-        <CardTitle className="text-xl">{mode === "login" ? t("loginTitle") : t("registerTitle")}</CardTitle>
+        <CardTitle className="font-heading text-xl">{mode === "login" ? t("loginTitle") : t("registerTitle")}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
@@ -63,13 +64,19 @@ export function AuthForm({ mode }: { mode: Mode }) {
             <>
               <fieldset className="flex flex-col gap-2">
                 <legend className="mb-2 text-sm font-medium">{t("role")}</legend>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="flex flex-wrap gap-2">
                   {ROLES.map((r) => (
-                    <Button key={r} type="button" className="h-auto min-h-8 whitespace-normal py-1.5 leading-tight" variant={role === r ? "default" : "outline"} onClick={() => setRole(r)} aria-pressed={role === r}>
+                    <Button key={r} type="button" className="h-auto min-h-10 flex-auto whitespace-normal px-3 py-2 leading-tight" variant={role === r ? "default" : "outline"} onClick={() => setRole(r)} aria-pressed={role === r}>
                       {t(`roles.${r}`)}
                     </Button>
                   ))}
                 </div>
+                {(role === "teacher" || role === "business") && (
+                  <p role="status" className="mt-1 flex gap-2 rounded-lg border bg-secondary/60 px-3 py-2 text-xs leading-relaxed text-secondary-foreground text-pretty">
+                    <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    <span>{t(`approvalNote.${role}`)}</span>
+                  </p>
+                )}
               </fieldset>
               <Field id="name" label={t("name")} error={fieldErrors.name} autoComplete="name" />
               {role === "business" && <Field id="companyName" label={t("companyName")} error={fieldErrors.companyName} autoComplete="organization" />}
@@ -85,10 +92,15 @@ export function AuthForm({ mode }: { mode: Mode }) {
             autoComplete={mode === "login" ? "current-password" : "new-password"}
           />
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" disabled={pending}>{mode === "login" ? t("submitLogin") : t("submitRegister")}</Button>
-          <p className="text-center text-sm text-muted-foreground">
+          <Button type="submit" size="lg" className="h-10" disabled={pending} aria-busy={pending}>
+            {pending && <Loader2 className="animate-spin" aria-hidden />}
+            {pending
+              ? mode === "login" ? t("submittingLogin") : t("submittingRegister")
+              : mode === "login" ? t("submitLogin") : t("submitRegister")}
+          </Button>
+          <p className="text-center text-sm text-muted-foreground text-pretty">
             {mode === "login" ? t("noAccount") : t("haveAccount")}{" "}
-            <Link className="underline" href={mode === "login" ? "/register" : "/login"}>
+            <Link className="font-medium text-primary underline" href={mode === "login" ? "/register" : "/login"}>
               {mode === "login" ? t("submitRegister") : t("submitLogin")}
             </Link>
           </p>
