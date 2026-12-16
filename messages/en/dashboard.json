@@ -1,0 +1,41 @@
+{
+  "hello": "Hello, {name}",
+  "pendingTitle": "Awaiting approval",
+  "pendingBody": "An admin will review your account soon. You can fill in your profile meanwhile; it goes public after approval.",
+  "teacher": {
+    "title": "Teacher dashboard",
+    "classes": "My classes",
+    "applications": "Applications",
+    "timetable": "Timetable",
+    "sponsors": "Sponsors",
+    "chat": "Messages",
+    "newClass": "New class",
+    "noClasses": "No classes yet. Create your first one.",
+    "edit": "Edit",
+    "statusLabel": "Status",
+    "status": {
+      "active": "Active",
+      "hidden": "Hidden",
+      "finished": "Finished"
+    }
+  },
+  "student": {
+    "title": "Student dashboard",
+    "applications": "My applications",
+    "classes": "My classes",
+    "timetable": "My timetable",
+    "chat": "Messages"
+  },
+  "business": {
+    "title": "Business dashboard",
+    "teachers": "Sponsored teachers",
+    "offers": "Offers",
+    "stats": "Reach"
+  },
+  "admin": {
+    "title": "Admin",
+    "pendingTeachers": "Teachers to approve",
+    "pendingBusinesses": "Businesses to approve",
+    "sponsorships": "Sponsorships"
+  }
+}

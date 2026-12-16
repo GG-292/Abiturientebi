@@ -14,3 +14,20 @@ export type Weekday = (typeof WEEKDAYS)[number];
 export const CITIES = ["Tbilisi", "Batumi", "Kutaisi", "Rustavi", "Zugdidi", "Gori", "Poti", "Telavi"] as const;
 
 export const FORMATS = ["online", "offline"] as const;
+
+/** Timetable-style subject inks (muted, distinguishable). Used as small dots/chips, never as text color. */
+export const SUBJECT_INK: Record<Subject, string> = {
+  math: "oklch(0.55 0.15 262)",
+  georgian: "oklch(0.55 0.17 25)",
+  english: "oklch(0.58 0.13 200)",
+  russian: "oklch(0.55 0.12 300)",
+  german: "oklch(0.5 0.08 60)",
+  physics: "oklch(0.6 0.14 240)",
+  chemistry: "oklch(0.6 0.15 150)",
+  biology: "oklch(0.6 0.15 130)",
+  history: "oklch(0.55 0.12 50)",
+  geography: "oklch(0.6 0.12 175)",
+  civics: "oklch(0.55 0.1 330)",
+  informatics: "oklch(0.5 0.1 280)",
+  other: "oklch(0.55 0.02 260)",
+};

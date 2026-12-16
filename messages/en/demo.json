@@ -1,0 +1,13 @@
+{
+  "banner": "Demo mode — sample data, no database. Changes reset on restart.",
+  "login": "Try a demo account",
+  "accountsTitle": "Demo accounts",
+  "accountsBody": "Sign in as a sample user to explore each role.",
+  "roles": {
+    "teacher": "Teacher",
+    "pendingTeacher": "Teacher (awaiting approval)",
+    "student": "Student",
+    "business": "Business",
+    "admin": "Admin"
+  }
+}
