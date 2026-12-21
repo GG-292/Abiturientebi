@@ -29,7 +29,7 @@ const minutes = (hhmm: string) => {
 const TIMETABLE_MAX_CLASSES = 8;
 const FEATURED_COUNT = 3;
 
-/** Everything the home page shows, from real (or demo) data. Never throws on empty data. */
+/** Everything the home page shows, from the database. Never throws on empty data. */
 export async function getHomeData() {
   const [abit, all] = await Promise.all([
     searchClasses({ page: 1, level: "abiturient" }),

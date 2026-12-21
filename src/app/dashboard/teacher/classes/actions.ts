@@ -5,7 +5,6 @@ import { connectDB } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ClassModel } from "@/models/Class";
 import { classSchema, type ClassInput } from "@/lib/validation";
-import { isMockMode, mockStore, type MockClass } from "@/lib/mock/store";
 
 export type ActionResult =
   | { ok: true; id: string }
@@ -56,12 +55,6 @@ export async function createClass(input: ClassInput): Promise<ActionResult> {
   const user = await requireTeacher();
   const p = parse(input);
   if (!p.data) return p.result;
-  if (isMockMode()) {
-    const _id = new Types.ObjectId();
-    mockStore().classes.push(withTopicIds({ ...toDoc(p.data), _id, teacherId: new Types.ObjectId(user.id), activeCount: 0, status: "active" }));
-    revalidateClass(String(_id));
-    return { ok: true, id: String(_id) };
-  }
   await connectDB();
   const doc = await ClassModel.create({ ...toDoc(p.data), teacherId: user.id });
   revalidateClass(String(doc._id));
@@ -72,18 +65,6 @@ export async function updateClass(classId: string, input: ClassInput): Promise<A
   const user = await requireTeacher();
   const p = parse(input);
   if (!p.data) return p.result;
-  if (isMockMode()) {
-    const st = mockStore();
-    const i = st.classes.findIndex((c) => String(c._id) === classId && String(c.teacherId) === user.id);
-    if (i < 0) return { ok: false, error: "not_found" };
-    const cur = st.classes[i];
-    if (p.data.capacity < (cur.activeCount ?? 0)) {
-      return { ok: false, error: "validation_error", issues: [{ path: "capacity", message: "capacity_below_active" }] };
-    }
-    st.classes[i] = withTopicIds({ ...cur, ...toDoc(p.data) });
-    revalidateClass(classId);
-    return { ok: true, id: classId };
-  }
   const doc = await ownedClass(user.id, classId);
   if (!doc) return { ok: false, error: "not_found" };
   if (p.data.capacity < (doc.activeCount ?? 0)) {
@@ -98,13 +79,6 @@ export async function updateClass(classId: string, input: ClassInput): Promise<A
 export async function toggleTopic(classId: string, topicId: string, done: boolean) {
   const user = await requireTeacher();
   if (!Types.ObjectId.isValid(classId) || !Types.ObjectId.isValid(topicId)) return;
-  if (isMockMode()) {
-    const c = mockStore().classes.find((x) => String(x._id) === classId && String(x.teacherId) === user.id);
-    const tp = c?.topics.find((x) => String((x as { _id?: Types.ObjectId })._id) === topicId);
-    if (tp) tp.done = done;
-    revalidateClass(classId);
-    return;
-  }
   await connectDB();
   await ClassModel.updateOne({ _id: classId, teacherId: user.id, "topics._id": topicId }, { $set: { "topics.$.done": done } });
   revalidateClass(classId);
@@ -114,21 +88,7 @@ export async function setClassStatus(classId: string, status: "active" | "hidden
   const user = await requireTeacher();
   if (!["active", "hidden", "finished"].includes(status)) return;
   if (!Types.ObjectId.isValid(classId)) return;
-  if (isMockMode()) {
-    const c = mockStore().classes.find((x) => String(x._id) === classId && String(x.teacherId) === user.id);
-    if (c) c.status = status;
-    revalidateClass(classId);
-    return;
-  }
   await connectDB();
   await ClassModel.updateOne({ _id: classId, teacherId: user.id }, { $set: { status } });
   revalidateClass(classId);
-}
-
-/** Demo mode: give new topics ids like Mongo would. */
-function withTopicIds(c: Record<string, unknown> & { topics: { _id?: unknown; title: string; done: boolean }[] }): MockClass {
-  return {
-    ...c,
-    topics: c.topics.map((t) => ({ ...t, _id: t._id ? new Types.ObjectId(String(t._id)) : new Types.ObjectId() })),
-  } as unknown as MockClass;
 }

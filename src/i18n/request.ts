@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "./config";
 
 // One file per namespace (messages/<locale>/<namespace>.json) so features own their strings.
-export const NAMESPACES = ["common", "home", "auth", "dashboard", "demo", "catalog", "classForm", "classes"] as const;
+export const NAMESPACES = ["common", "home", "auth", "dashboard", "catalog", "classForm", "classes"] as const;
 
 export default getRequestConfig(async () => {
   const value = (await cookies()).get(LOCALE_COOKIE)?.value;

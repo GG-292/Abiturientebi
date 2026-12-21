@@ -3,7 +3,6 @@ import { Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/site-header";
-import { DemoBanner } from "@/components/demo-banner";
 import "./globals.css";
 
 const sans = Noto_Sans_Georgian({ variable: "--font-sans", subsets: ["georgian", "latin"] });
@@ -20,7 +19,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale} className={`${sans.variable} ${serif.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
         <NextIntlClientProvider>
-          <DemoBanner />
           <SiteHeader />
           <main className="flex-1">{children}</main>
         </NextIntlClientProvider>

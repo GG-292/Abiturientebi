@@ -29,11 +29,11 @@ Trust and sponsorship together, which a Facebook group or a generic tutor list c
 - Georgian is the default UI language, English secondary. Georgian script throughout.
 - Classes are group courses: weekly recurring slots between start and end dates, online or in person (city + address shown only to approved students).
 - Price is shown per month for information only; payment happens outside the platform.
-- Deploy target Vercel; Next.js + MongoDB. Demo mode with sample data exists when no database is configured.
+- Deploy target Vercel; Next.js + MongoDB.
 
 ## Capabilities and Constraints
 
-- Built: JWT auth, roles, class create/edit, topic progress, class status, public search with filters (subject, grade/level, format, city, text), class detail page, sponsor badges, demo mode.
+- Built: JWT auth, roles, class create/edit, topic progress, class status, public search with filters (subject, grade/level, format, city, text), class detail page, sponsor badges.
 - Not built yet: applications/waitlist flow, chat (polling), timetable, reviews, notifications, admin and business tools, teacher profile editor, image uploads.
 - Terminology: "კლასი" in Georgian also means school grade; product groups need a distinct word.
 - Open: parent role (deferred), Google sign-in (later), online payments (out of scope).
@@ -44,7 +44,7 @@ Trust and sponsorship together, which a Facebook group or a generic tutor list c
 
 ## Evidence on Hand
 
-- Nothing real yet: no real teachers, sponsors, logos, photos, ratings or statistics. All current content is demo data (`src/lib/mock/store.ts`). Never present invented numbers, testimonials or sponsor names as real.
+- Nothing real yet: no real teachers, sponsors, logos, photos, ratings or statistics. The database starts empty. Never present invented numbers, testimonials or sponsor names as real.
 
 ## Product Principles
 

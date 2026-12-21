@@ -7,7 +7,6 @@ import { BusinessProfileModel, TeacherProfileModel } from "@/models/Profiles";
 import { SponsorshipModel } from "@/models/Sponsorship";
 import { EnrollmentModel } from "@/models/Enrollment";
 import type { Level, Subject, Weekday } from "@/lib/catalog";
-import { isMockMode, mockStore } from "@/lib/mock/store";
 
 type LeanClass = ClassDoc & { _id: Types.ObjectId; createdAt?: Date; updatedAt?: Date };
 
@@ -51,17 +50,6 @@ export type SponsorBadge = { businessId: string; name: string };
 export async function getSponsorsByTeacher(teacherIds: string[]): Promise<Map<string, SponsorBadge[]>> {
   const map = new Map<string, SponsorBadge[]>();
   if (!teacherIds.length) return map;
-  if (isMockMode()) {
-    const st = mockStore();
-    for (const sp of st.sponsorships) {
-      if (sp.status !== "active" || !teacherIds.includes(sp.teacherId)) continue;
-      if (st.users.find((u) => u.id === sp.businessId)?.status !== "active") continue;
-      const list = map.get(sp.teacherId) ?? [];
-      list.push({ businessId: sp.businessId, name: st.businesses.find((b) => b.userId === sp.businessId)?.companyName ?? "—" });
-      map.set(sp.teacherId, list);
-    }
-    return map;
-  }
   await connectDB();
   const sponsorships = await SponsorshipModel.find({ teacherId: { $in: teacherIds }, status: "active" }).lean();
   const businessIds = [...new Set(sponsorships.map((s) => String(s.businessId)))];
@@ -84,17 +72,6 @@ export async function getSponsorsByTeacher(teacherIds: string[]): Promise<Map<st
 export type TeacherSummary = { id: string; name: string; city: string; ratingAvg: number; ratingCount: number; bio: string };
 
 export async function getTeacherSummaries(teacherIds: string[]): Promise<Map<string, TeacherSummary>> {
-  if (isMockMode()) {
-    const st = mockStore();
-    return new Map(
-      st.users
-        .filter((u) => teacherIds.includes(u.id))
-        .map((u) => {
-          const p = st.teacherProfiles.find((x) => x.userId === u.id);
-          return [u.id, { id: u.id, name: u.name, city: p?.city ?? "", ratingAvg: p?.ratingAvg ?? 0, ratingCount: p?.ratingCount ?? 0, bio: p?.bio ?? "" }];
-        }),
-    );
-  }
   await connectDB();
   const [users, profiles] = await Promise.all([
     UserModel.find({ _id: { $in: teacherIds } }).select("name").lean(),
@@ -124,7 +101,6 @@ type SearchFilters = {
 };
 
 export async function searchClasses(f: SearchFilters) {
-  if (isMockMode()) return mockSearch(f);
   await connectDB();
   const activeTeacherIds = await UserModel.find({ role: "teacher", status: "active" }).distinct("_id");
   const filter: Record<string, unknown> = {
@@ -163,7 +139,6 @@ export async function searchClasses(f: SearchFilters) {
 
 export async function getClassById(id: string) {
   if (!Types.ObjectId.isValid(id)) return null;
-  if (isMockMode()) return (mockStore().classes.find((c) => String(c._id) === id) ?? null) as LeanClass | null;
   await connectDB();
   return (await ClassModel.findById(id).lean()) as LeanClass | null;
 }
@@ -173,54 +148,17 @@ export async function canSeePrivate(c: LeanClass, user: { id: string; role: stri
   if (!user) return false;
   if (user.role === "admin" || String(c.teacherId) === user.id) return true;
   if (user.role !== "student") return false;
-  if (isMockMode()) return mockStore().enrollments.some((e) => e.classId === String(c._id) && e.studentId === user.id);
   await connectDB();
   return !!(await EnrollmentModel.exists({ classId: c._id, studentId: user.id }));
 }
 
 export async function getTeacherClasses(teacherId: string) {
-  if (isMockMode()) {
-    const order = { active: 0, hidden: 1, finished: 2 } as const;
-    return mockStore()
-      .classes.filter((c) => String(c.teacherId) === teacherId)
-      .sort((a, b) => order[a.status] - order[b.status] || +b.startDate - +a.startDate)
-      .map((d) => toClassView(d as LeanClass, true));
-  }
   await connectDB();
   const docs = await ClassModel.find({ teacherId }).sort({ status: 1, startDate: -1 }).lean();
   return docs.map((d) => toClassView(d as LeanClass, true));
 }
 
 export async function getUserStatus(userId: string) {
-  if (isMockMode()) return mockStore().users.find((u) => u.id === userId)?.status ?? null;
   await connectDB();
   return (await UserModel.findById(userId).select("status").lean())?.status ?? null;
-}
-
-const seatsLeft = (c: { capacity: number; activeCount?: number }) => c.capacity - (c.activeCount ?? 0);
-
-async function mockSearch(f: SearchFilters) {
-  const st = mockStore();
-  const today = new Date(new Date().toISOString().slice(0, 10));
-  const activeTeachers = new Set(st.users.filter((u) => u.role === "teacher" && u.status === "active").map((u) => u.id));
-  const q = f.q?.toLowerCase();
-  const nameOf = (id: string) => st.users.find((u) => u.id === id)?.name.toLowerCase() ?? "";
-  const matched = st.classes
-    .filter((c) => c.status === "active" && c.endDate >= today && activeTeachers.has(String(c.teacherId)))
-    .filter((c) => !f.subject || c.subject === f.subject)
-    .filter((c) => !f.level || c.targetLevel === f.level)
-    .filter((c) => !f.format || c.format === f.format)
-    .filter((c) => !f.city || c.city.toLowerCase() === f.city.toLowerCase())
-    .filter((c) => !q || c.title.toLowerCase().includes(q) || (c.description ?? "").toLowerCase().includes(q) || nameOf(String(c.teacherId)).includes(q))
-    .sort((a, b) => {
-      const bySort =
-        f.sort === "price" ? (a.pricePerMonth ?? 0) - (b.pricePerMonth ?? 0)
-        : f.sort === "seats" ? seatsLeft(b) - seatsLeft(a)
-        : 0;
-      return bySort || +a.startDate - +b.startDate;
-    });
-  const classes = matched.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE).map((d) => toClassView(d as LeanClass));
-  const teacherIds = [...new Set(classes.map((c) => c.teacherId))];
-  const [teachers, sponsors] = await Promise.all([getTeacherSummaries(teacherIds), getSponsorsByTeacher(teacherIds)]);
-  return { classes, teachers, sponsors, total: matched.length, pages: Math.max(1, Math.ceil(matched.length / PAGE_SIZE)) };
 }

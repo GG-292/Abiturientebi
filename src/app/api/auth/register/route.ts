@@ -6,14 +6,12 @@ import { hashPassword } from "@/lib/auth/password";
 import { setSessionCookie } from "@/lib/auth/session";
 import { registerSchema } from "@/lib/validation";
 import { jsonError, zodError } from "@/lib/api";
-import { isMockMode } from "@/lib/mock/store";
 
 export async function POST(req: Request) {
   const parsed = registerSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return zodError(parsed.error);
   const { name, email, password, role, companyName } = parsed.data;
 
-  if (isMockMode()) return jsonError(503, "demo_mode");
   await connectDB();
   if (await UserModel.exists({ email })) return jsonError(409, "email_taken");
 

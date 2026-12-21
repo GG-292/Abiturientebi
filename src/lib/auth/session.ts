@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import { UserModel, type Role } from "@/models/User";
-import { isMockMode, mockStore } from "@/lib/mock/store";
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession, verifySession, type SessionPayload } from "./jwt";
 
 /** Set the session cookie. Call only from Route Handlers or Server Functions. */
@@ -31,11 +30,6 @@ export async function getSession() {
 export async function getCurrentUser() {
   const session = await getSession();
   if (!session) return null;
-  if (isMockMode()) {
-    const u = mockStore().users.find((x) => x.id === session.sub);
-    if (!u || u.status === "banned") return null;
-    return { id: u.id, email: u.email, name: u.name, role: u.role, status: u.status, locale: u.locale };
-  }
   await connectDB();
   const user = await UserModel.findById(session.sub).lean();
   if (!user || user.status === "banned") return null;
