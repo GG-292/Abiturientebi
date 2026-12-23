@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const fail = (error: string) =>
     NextResponse.redirect(new URL(`/${params.mode === "register" ? "register" : "login"}?error=${error}`, req.url));
 
-  if (authRateLimited(req)) return fail("rate_limited");
+  if (await authRateLimited(req)) return fail("rate_limited");
 
   const parsed = googleRequestSchema.safeParse(params);
   if (!parsed.success) return fail("validation_error");

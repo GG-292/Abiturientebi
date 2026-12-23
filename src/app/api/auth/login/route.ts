@@ -8,7 +8,7 @@ import { jsonError, zodError } from "@/lib/api";
 import { authRateLimited } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
-  if (authRateLimited(req)) return jsonError(429, "rate_limited");
+  if (await authRateLimited(req)) return jsonError(429, "rate_limited");
 
   const parsed = loginSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return zodError(parsed.error);
