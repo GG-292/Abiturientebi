@@ -54,18 +54,5 @@
     "title": "Do you teach? Publish your group",
     "body": "Create an account, wait for admin approval, then publish groups with a schedule, seat count and syllabus.",
     "action": "Sign up as a teacher"
-  },
-  "wall": {
-    "prev": "Previous subject",
-    "next": "Next subject",
-    "pause": "Pause the motion",
-    "play": "Resume the motion"
-  },
-  "demo": {
-    "sample": "Sample: this is how it looks on the platform.",
-    "group": "Maths for abiturients",
-    "approved": "Your application was approved",
-    "teacherMessage": "Hi! See you on Monday at 18:00.",
-    "studentMessage": "Thank you, I'll be there!"
   }
 }

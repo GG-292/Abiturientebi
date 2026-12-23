@@ -12,12 +12,11 @@ import { SubjectDot } from "./classes/subject-dot";
 import { VerifiedMark } from "./classes/verified-mark";
 import { cityLabel } from "./classes/labels";
 
-export async function ClassCard({ c, teacher, sponsors, cover }: { c: ClassView; teacher?: TeacherSummary; sponsors: SponsorBadge[]; cover?: React.ReactNode }) {
+export async function ClassCard({ c, teacher, sponsors }: { c: ClassView; teacher?: TeacherSummary; sponsors: SponsorBadge[] }) {
   const t = await getTranslations("classes");
   const cat = await getTranslations("catalog");
   return (
     <Card className="relative h-full transition-colors hover:bg-muted/40 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring">
-      {cover && <div aria-hidden className="-mt-(--card-spacing) h-40">{cover}</div>}
       <CardHeader>
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-2 font-medium whitespace-nowrap text-foreground">

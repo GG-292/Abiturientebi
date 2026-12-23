@@ -5,7 +5,7 @@ import { getLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const sans = Noto_Sans_Georgian({ variable: "--font-sans", subsets: ["georgian", "latin"], axes: ["wdth"] });
+const sans = Noto_Sans_Georgian({ variable: "--font-sans", subsets: ["georgian", "latin"] });
 const serif = Noto_Serif_Georgian({ variable: "--font-serif", subsets: ["georgian", "latin"], weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
