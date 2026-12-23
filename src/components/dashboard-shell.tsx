@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Clock } from "lucide-react";
 import type { CurrentUser } from "@/lib/auth/session";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ComingSoonList, type SoonItem } from "./dashboard/coming-soon-list";
 
 /**
@@ -20,29 +21,27 @@ export async function DashboardShell({
 }) {
   const t = await getTranslations("dashboard");
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:py-10">
-      <header className="flex flex-col gap-1 border-b pb-5">
-        <h1 className="text-2xl font-semibold sm:text-3xl">{t("hello", { name: user.name })}</h1>
-        <p className="text-sm text-muted-foreground">{title}</p>
+    <section className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-3xl font-semibold sm:text-4xl">{t("hello", { name: user.name })}</h1>
+        <p className="text-lg text-muted-foreground">{title}</p>
       </header>
       {user.status === "pending" && (
-        <div role="status" className="flex gap-3 rounded-xl border border-warning/30 bg-warning-soft p-4 text-warning-foreground">
-          <Clock className="mt-0.5 size-5 shrink-0" aria-hidden />
-          <div>
-            <p className="font-medium">{t("pendingTitle")}</p>
-            <p className="mt-0.5 text-sm text-pretty">{t("pendingBody")}</p>
-          </div>
-        </div>
+        <Alert role="status" className="border-warning/30 bg-warning-soft text-warning-foreground">
+          <Clock aria-hidden />
+          <AlertTitle className="text-base font-semibold">{t("pendingTitle")}</AlertTitle>
+          <AlertDescription className="text-warning-foreground">{t("pendingBody")}</AlertDescription>
+        </Alert>
       )}
       {children ? (
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
-          <div className="flex min-w-0 flex-col gap-8">{children}</div>
-          <aside className="lg:sticky lg:top-20">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
+          <div className="flex min-w-0 flex-col gap-12">{children}</div>
+          <aside className="lg:sticky lg:top-24">
             <ComingSoonList items={sections} />
           </aside>
         </div>
       ) : (
-        <div className="max-w-md">
+        <div className="max-w-2xl">
           <ComingSoonList items={sections} />
         </div>
       )}

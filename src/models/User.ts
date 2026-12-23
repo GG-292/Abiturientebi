@@ -7,7 +7,9 @@ export const USER_STATUSES = ["pending", "active", "banned"] as const;
 const UserSchema = new Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    passwordHash: { type: String, required: true, select: false },
+    // Google-only accounts have no password.
+    passwordHash: { type: String, required: function (this: { googleId?: string | null }) { return !this.googleId; }, select: false },
+    googleId: { type: String, unique: true, sparse: true },
     role: { type: String, enum: ROLES, required: true },
     status: { type: String, enum: USER_STATUSES, default: "active" },
     name: { type: String, required: true, trim: true },

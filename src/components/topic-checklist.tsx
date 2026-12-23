@@ -3,6 +3,11 @@ import { useOptimistic, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 import { toggleTopic } from "@/app/dashboard/teacher/classes/actions";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 
 type Topic = { id: string; title: string; done: boolean };
 
@@ -17,38 +22,35 @@ export function TopicChecklist({ classId, topics, progress }: { classId: string;
   const done = items.filter((x) => x.done).length;
   const pct = items.length ? Math.round((done / items.length) * 100) : progress;
   return (
-    <details className="group rounded-lg border">
-      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted/60 [&::-webkit-details-marker]:hidden">
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden />
-        <span>{t("progress")}</span>
-        <span className="ml-auto flex items-center gap-2">
-          <span aria-hidden className="h-1.5 w-16 overflow-hidden rounded-full bg-muted sm:w-24">
-            <span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
-          </span>
-          <span className="w-9 text-right font-medium tabular-nums">{pct}%</span>
+    <Collapsible className="rounded-lg border">
+      <CollapsibleTrigger render={<Button variant="ghost" size="lg" className="group w-full justify-start gap-3 px-4 text-sm" />}>
+        <ChevronRight className="text-muted-foreground transition-transform group-aria-expanded:rotate-90" aria-hidden />
+        {t("progress")}
+        <span className="ml-auto flex items-center gap-3">
+          <Progress value={pct} aria-label={t("progress")} className="w-20 sm:w-32" />
+          <span className="w-12 text-right font-semibold tabular-nums">{pct}%</span>
         </span>
-      </summary>
-      <ul className="flex flex-col gap-0.5 border-t px-3 py-2">
-        {items.map((tp) => (
-          <li key={tp.id}>
-            <label className="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 accent-primary"
-                checked={tp.done}
-                onChange={(e) => {
-                  const next = e.target.checked;
-                  start(async () => {
-                    setItem({ id: tp.id, done: next });
-                    await toggleTopic(classId, tp.id, next);
-                  });
-                }}
-              />
-              <span className={tp.done ? "text-muted-foreground line-through" : ""}>{tp.title}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
-    </details>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <ul className="flex flex-col border-t px-4 py-2">
+          {items.map((tp) => (
+            <li key={tp.id}>
+              <Label className="min-h-12 cursor-pointer gap-3 py-2 leading-snug font-normal">
+                <Checkbox
+                  checked={tp.done}
+                  onCheckedChange={(next) => {
+                    start(async () => {
+                      setItem({ id: tp.id, done: next });
+                      await toggleTopic(classId, tp.id, next);
+                    });
+                  }}
+                />
+                <span className={tp.done ? "text-muted-foreground line-through" : ""}>{tp.title}</span>
+              </Label>
+            </li>
+          ))}
+        </ul>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

@@ -33,10 +33,10 @@ Trust and sponsorship together, which a Facebook group or a generic tutor list c
 
 ## Capabilities and Constraints
 
-- Built: JWT auth, roles, class create/edit, topic progress, class status, public search with filters (subject, grade/level, format, city, text), class detail page, sponsor badges.
+- Built: JWT auth, Google sign-in, roles, class create/edit, topic progress, class status, public search with filters (subject, grade/level, format, city, text), class detail page, sponsor badges.
 - Not built yet: applications/waitlist flow, chat (polling), timetable, reviews, notifications, admin and business tools, teacher profile editor, image uploads.
 - Terminology: "კლასი" in Georgian also means school grade; product groups need a distinct word.
-- Open: parent role (deferred), Google sign-in (later), online payments (out of scope).
+- Open: parent role (deferred), online payments (out of scope).
 
 ## Brand Commitments
 

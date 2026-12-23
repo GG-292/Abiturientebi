@@ -6,7 +6,7 @@ Teacher platform bridging students and teachers, with business sponsorship of te
 - Next.js (App Router) fullstack — Route Handlers / Server Actions for API
 - MongoDB + Mongoose
 - Tailwind CSS + shadcn/ui
-- Auth: custom JWT (email + password, bcrypt hash, JWT in httpOnly cookie). Google sign-in = phase 2.
+- Auth: custom JWT (email + password, bcrypt hash, JWT in httpOnly cookie). Google sign-in (OAuth code flow, `/api/auth/google`).
 - i18n: Georgian (default) + English via next-intl
 - Deploy: Vercel (env: `MONGODB_URI`, `JWT_SECRET`)
 - No file uploads in MVP (avatars/logos → initials placeholder; uploads phase 2)
@@ -91,7 +91,7 @@ Teacher platform bridging students and teachers, with business sponsorship of te
 Indexes: Class (subject, targetLevel, city, format, text on title), Application (classId, status), Message (conversationId, createdAt), Notification (userId, readAt).
 
 ## Out of MVP (phase 2)
-Google sign-in, image uploads, online payments, email notifications, group chat, student leave / teacher remove student, realtime websockets.
+Image uploads, online payments, email notifications, group chat, student leave / teacher remove student, realtime websockets.
 
 ## Open points
 - Waitlist promotion: with no leave/remove in MVP, seats free only if teacher raises capacity → teacher manually approves from waitlist.

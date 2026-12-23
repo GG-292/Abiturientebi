@@ -13,8 +13,8 @@ export default async function EditClassPage({ params }: PageProps<"/dashboard/te
   const c = toClassView(doc, true);
   const t = await getTranslations("classForm");
   return (
-    <section className="mx-auto max-w-2xl px-4 pt-8 sm:py-10">
-      <h1 className="mb-6 text-2xl font-semibold sm:text-3xl">{t("editTitle")}</h1>
+    <section className="mx-auto max-w-4xl px-4 pt-10 sm:px-6 sm:py-14">
+      <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">{t("editTitle")}</h1>
       <ClassForm action={updateClass.bind(null, c.id)} initial={c} />
     </section>
   );

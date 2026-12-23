@@ -1,18 +1,33 @@
 import { z } from "zod";
 import { FORMATS, LEVELS, SUBJECTS, WEEKDAYS } from "@/lib/catalog";
 
+const signupRole = {
+  role: z.enum(["student", "teacher", "business"]),
+  companyName: z.string().trim().max(120).optional(),
+};
+const hasCompany = (d: { role: string; companyName?: string }) =>
+  d.role !== "business" || (d.companyName?.length ?? 0) >= 2;
+const companyError = { path: ["companyName"], message: "Company name required" };
+
 export const registerSchema = z
   .object({
     name: z.string().trim().min(2).max(80),
     email: z.email().trim().toLowerCase(),
     password: z.string().min(8).max(128),
-    role: z.enum(["student", "teacher", "business"]),
-    companyName: z.string().trim().max(120).optional(),
+    ...signupRole,
   })
-  .refine((d) => d.role !== "business" || (d.companyName && d.companyName.length >= 2), {
-    path: ["companyName"],
-    message: "Company name required",
-  });
+  .refine(hasCompany, companyError);
+
+export const googleRequestSchema = z
+  .object({
+    mode: z.enum(["login", "register"]),
+    ...signupRole,
+    role: signupRole.role.default("student"),
+    next: z.string().max(500).optional().catch(undefined),
+  })
+  .refine(hasCompany, companyError);
+
+export const googleCookieSchema = z.object({ state: z.string(), nonce: z.string(), request: googleRequestSchema });
 
 export const loginSchema = z.object({
   email: z.email().trim().toLowerCase(),

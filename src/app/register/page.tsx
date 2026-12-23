@@ -3,7 +3,7 @@ import { AuthForm } from "@/components/auth-form";
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-[calc(100dvh-5.5rem)] px-4 pb-12">
+    <div className="px-4 pb-16">
       <Suspense><AuthForm mode="register" /></Suspense>
     </div>
   );

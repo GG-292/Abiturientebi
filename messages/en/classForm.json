@@ -55,5 +55,6 @@
   "hour": "Hour",
   "minute": "Minute",
   "creating": "Creating…",
-  "saving": "Saving…"
+  "saving": "Saving…",
+  "pickDate": "Pick a date"
 }

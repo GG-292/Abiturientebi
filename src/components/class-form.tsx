@@ -4,11 +4,17 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { NativeSelect } from "@/components/ui/native-select";
-import { ArrowDown, ArrowUp, Loader2, Plus, X } from "lucide-react";
-import { CITIES, LEVELS, SUBJECTS, WEEKDAYS, type Weekday } from "@/lib/catalog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Field as FieldRoot, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { CityCombobox } from "@/components/city-combobox";
+import { DatePicker } from "@/components/date-picker";
+import { OptionSelect } from "@/components/option-select";
+import { ArrowDown, ArrowUp, CircleAlert, Plus, X } from "lucide-react";
+import { FORMATS, LEVELS, SUBJECTS, WEEKDAYS, type Weekday } from "@/lib/catalog";
 import type { ClassInput } from "@/lib/validation";
 import type { ActionResult } from "@/app/dashboard/teacher/classes/actions";
 
@@ -92,21 +98,17 @@ export function ClassForm({
   };
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+    <form onSubmit={onSubmit} className="flex flex-col gap-8" noValidate>
       <Section title={t("sections.basics")}>
         <Field id="title" label={t("title")} error={err("title")}>
           <Input id="title" value={v.title} onChange={(e) => set("title", e.target.value)} aria-invalid={!!err("title")} required />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <Field id="subject" label={t("subject")} error={err("subject")}>
-            <NativeSelect id="subject" value={v.subject} onChange={(e) => set("subject", e.target.value as ClassFormValues["subject"])}>
-              {SUBJECTS.map((s) => <option key={s} value={s}>{cat(`subjects.${s}`)}</option>)}
-            </NativeSelect>
+            <OptionSelect id="subject" value={v.subject} onValueChange={(x) => set("subject", x)} options={SUBJECTS.map((x) => ({ value: x, label: cat(`subjects.${x}`) }))} />
           </Field>
           <Field id="targetLevel" label={t("targetLevel")} error={err("targetLevel")}>
-            <NativeSelect id="targetLevel" value={v.targetLevel} onChange={(e) => set("targetLevel", e.target.value as ClassFormValues["targetLevel"])}>
-              {LEVELS.map((l) => <option key={l} value={l}>{cat(`levels.${l}`)}</option>)}
-            </NativeSelect>
+            <OptionSelect id="targetLevel" value={v.targetLevel} onValueChange={(x) => set("targetLevel", x)} options={LEVELS.map((x) => ({ value: x, label: cat(`levels.${x}`) }))} />
           </Field>
         </div>
         <Field id="description" label={t("description")} error={err("description")}>
@@ -115,19 +117,21 @@ export function ClassForm({
       </Section>
 
       <Section title={t("sections.where")}>
-        <fieldset className="grid grid-cols-2 gap-2 sm:flex">
-          <legend className="sr-only">{t("format")}</legend>
-          {(["online", "offline"] as const).map((f) => (
-            <Button key={f} type="button" variant={v.format === f ? "default" : "outline"} aria-pressed={v.format === f} onClick={() => set("format", f)}>
-              {cat(`formats.${f}`)}
-            </Button>
-          ))}
-        </fieldset>
+        <FieldSet>
+          <FieldLegend className="sr-only">{t("format")}</FieldLegend>
+          <ToggleGroup
+            variant="outline"
+            className="grid w-full grid-cols-2 sm:flex sm:w-fit"
+            value={[v.format]}
+            onValueChange={([next]) => { if (next) set("format", next as ClassFormValues["format"]); }}
+          >
+            {FORMATS.map((f) => <ToggleGroupItem key={f} value={f} className="sm:min-w-36">{cat(`formats.${f}`)}</ToggleGroupItem>)}
+          </ToggleGroup>
+        </FieldSet>
         {v.format === "offline" ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Field id="city" label={t("city")} error={err("city")}>
-              <Input id="city" list="city-list" value={v.city} onChange={(e) => set("city", e.target.value)} aria-invalid={!!err("city")} />
-              <datalist id="city-list">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
+              <CityCombobox id="city" value={v.city ?? ""} onChange={(x) => set("city", x)} aria-invalid={!!err("city")} />
             </Field>
             <Field id="address" label={t("address")} hint={t("privateHint")} error={err("address")}>
               <Input id="address" value={v.address} onChange={(e) => set("address", e.target.value)} />
@@ -141,32 +145,31 @@ export function ClassForm({
       </Section>
 
       <Section title={t("sections.schedule")}>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <Field id="startDate" label={t("startDate")} error={err("startDate")}>
-            <Input id="startDate" type="date" value={v.startDate} onChange={(e) => set("startDate", e.target.value)} aria-invalid={!!err("startDate")} />
+            <DatePicker id="startDate" label={t("startDate")} placeholder={t("pickDate")} value={v.startDate} onChange={(x) => set("startDate", x)} aria-invalid={!!err("startDate")} />
           </Field>
           <Field id="endDate" label={t("endDate")} error={err("endDate")}>
-            <Input id="endDate" type="date" min={v.startDate || undefined} value={v.endDate} onChange={(e) => set("endDate", e.target.value)} aria-invalid={!!err("endDate")} />
+            <DatePicker id="endDate" label={t("endDate")} placeholder={t("pickDate")} min={v.startDate || undefined} value={v.endDate} onChange={(x) => set("endDate", x)} aria-invalid={!!err("endDate")} />
           </Field>
         </div>
-        <div className="flex flex-col gap-2">
-          <Label>{t("slots")}</Label>
-          <ul className="flex flex-col gap-2">
+        <FieldSet className="gap-3">
+          <FieldLegend variant="label">{t("slots")}</FieldLegend>
+          <ul className="flex flex-col gap-3">
           {v.slots.map((s, i) => (
-            <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border bg-background p-2 sm:flex sm:flex-wrap sm:border-0 sm:bg-transparent sm:p-0">
-              <NativeSelect
+            <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-muted/40 p-4 sm:flex sm:flex-wrap">
+              <OptionSelect
                 aria-label={t("day")}
-                className="h-9 sm:w-36"
+                className="sm:w-48"
                 value={s.day}
-                onChange={(e) => set("slots", v.slots.map((x, j) => (j === i ? { ...x, day: e.target.value as Weekday } : x)))}
-              >
-                {WEEKDAYS.map((d) => <option key={d} value={d}>{cat(`days.${d}`)}</option>)}
-              </NativeSelect>
+                onValueChange={(day) => set("slots", v.slots.map((x, j) => (j === i ? { ...x, day } : x)))}
+                options={WEEKDAYS.map((d) => ({ value: d, label: cat(`days.${d}`) }))}
+              />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-9 text-muted-foreground sm:order-last"
+                className="text-muted-foreground sm:order-last sm:ml-auto"
                 aria-label={`${t("remove")}: ${cat(`days.${s.day}`)} ${s.start}–${s.end}`}
                 title={t("remove")}
                 disabled={v.slots.length === 1}
@@ -174,7 +177,7 @@ export function ClassForm({
               >
                 <X aria-hidden />
               </Button>
-              <div className="col-span-2 flex items-center gap-2">
+              <div className="col-span-2 flex flex-wrap items-center gap-2">
                 <TimeSelect
                   label={t("from")}
                   hourLabel={t("hour")}
@@ -192,20 +195,20 @@ export function ClassForm({
                   onChange={(val) => set("slots", v.slots.map((x, j) => (j === i ? { ...x, end: val } : x)))}
                 />
               </div>
-              {err(`slots.${i}.end`) && <p className="col-span-2 w-full text-xs text-destructive">{err(`slots.${i}.end`)}</p>}
+              {err(`slots.${i}.end`) && <FieldError className="order-last col-span-2 w-full">{err(`slots.${i}.end`)}</FieldError>}
             </li>
           ))}
           </ul>
-          {err("slots") && <p className="text-xs text-destructive">{err("slots")}</p>}
-          <Button type="button" variant="outline" size="sm" className="h-8 self-start" onClick={() => set("slots", [...v.slots, { day: "mon", start: "18:00", end: "19:30" }])}>
+          {err("slots") && <FieldError>{err("slots")}</FieldError>}
+          <Button type="button" variant="outline" className="self-start" onClick={() => set("slots", [...v.slots, { day: "mon", start: "18:00", end: "19:30" }])}>
             <Plus aria-hidden />
             {t("addSlot")}
           </Button>
-        </div>
+        </FieldSet>
       </Section>
 
       <Section title={t("sections.seats")}>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <Field id="capacity" label={t("capacity")} error={err("capacity")}>
             <Input id="capacity" type="number" min={1} value={v.capacity} onChange={(e) => set("capacity", Number(e.target.value))} aria-invalid={!!err("capacity")} />
           </Field>
@@ -216,28 +219,29 @@ export function ClassForm({
       </Section>
 
       <Section title={t("sections.syllabus")}>
-        <ol className="flex flex-col gap-2">
+        <ol className="flex flex-col gap-3">
           {v.topics.map((tp, i) => (
-            <li key={tp.id ?? `new-${i}`} className="flex items-center gap-1.5">
-              <span className="w-6 shrink-0 text-right text-sm text-muted-foreground tabular-nums">{i + 1}.</span>
+            <li key={tp.id ?? `new-${i}`} className="flex flex-wrap items-center justify-end gap-1 sm:flex-nowrap">
+              <span className="w-8 shrink-0 text-base text-muted-foreground tabular-nums">{i + 1}.</span>
               <Input
                 aria-label={t("topic")}
+                className="w-0 flex-1 max-sm:basis-[calc(100%-3rem)]"
                 value={tp.title}
                 onChange={(e) => set("topics", v.topics.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
               />
-              <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" aria-label={t("moveUp")} title={t("moveUp")} disabled={i === 0} onClick={() => moveTopic(i, -1)}>
+              <Button type="button" variant="ghost" size="icon" aria-label={t("moveUp")} title={t("moveUp")} disabled={i === 0} onClick={() => moveTopic(i, -1)}>
                 <ArrowUp aria-hidden />
               </Button>
-              <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" aria-label={t("moveDown")} title={t("moveDown")} disabled={i === v.topics.length - 1} onClick={() => moveTopic(i, 1)}>
+              <Button type="button" variant="ghost" size="icon" aria-label={t("moveDown")} title={t("moveDown")} disabled={i === v.topics.length - 1} onClick={() => moveTopic(i, 1)}>
                 <ArrowDown aria-hidden />
               </Button>
-              <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0 text-muted-foreground hover:text-destructive" aria-label={`${t("remove")}: ${tp.title}`} title={t("remove")} onClick={() => set("topics", v.topics.filter((_, j) => j !== i))}>
+              <Button type="button" variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" aria-label={`${t("remove")}: ${tp.title}`} title={t("remove")} onClick={() => set("topics", v.topics.filter((_, j) => j !== i))}>
                 <X aria-hidden />
               </Button>
             </li>
           ))}
         </ol>
-        <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+        <div className="flex flex-wrap gap-3 sm:flex-nowrap">
           <Input
             className="min-w-0 flex-1 basis-48"
             aria-label={t("newTopic")}
@@ -246,20 +250,25 @@ export function ClassForm({
             onChange={(e) => setNewTopic(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTopic(); } }}
           />
-          <Button type="button" variant="outline" className="shrink-0" onClick={addTopic}>
+          <Button type="button" variant="outline" className="h-12" onClick={addTopic}>
             <Plus aria-hidden />
             {t("addTopic")}
           </Button>
         </div>
       </Section>
 
-      {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
-      <div className="sticky bottom-0 -mx-4 flex gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
-        <Button type="submit" size="lg" className="h-10 px-4" disabled={pending} aria-busy={pending}>
-          {pending && <Loader2 className="animate-spin" aria-hidden />}
+      {formError && (
+        <Alert variant="destructive" className="border-destructive/30">
+          <CircleAlert aria-hidden />
+          <AlertDescription>{formError}</AlertDescription>
+        </Alert>
+      )}
+      <div className="sticky bottom-0 -mx-4 flex gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
+        <Button type="submit" size="lg" disabled={pending} aria-busy={pending}>
+          {pending && <Spinner aria-hidden />}
           {pending ? (initial ? t("saving") : t("creating")) : initial ? t("save") : t("create")}
         </Button>
-        <Button type="button" size="lg" variant="ghost" className="h-10" onClick={() => router.back()}>{t("cancel")}</Button>
+        <Button type="button" size="lg" variant="ghost" onClick={() => router.back()}>{t("cancel")}</Button>
       </div>
     </form>
   );
@@ -267,10 +276,10 @@ export function ClassForm({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-6">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {children}
-    </section>
+    <Card role="group" aria-label={title}>
+      <CardHeader><h2 className="text-xl font-semibold">{title}</h2></CardHeader>
+      <CardContent><FieldGroup>{children}</FieldGroup></CardContent>
+    </Card>
   );
 }
 
@@ -299,35 +308,33 @@ function TimeSelect({
   const minutes = MINUTES.includes(m) ? MINUTES : [...MINUTES, m].sort();
   return (
     <div role="group" aria-label={label} className="flex items-center gap-1">
-      <NativeSelect
+      <OptionSelect
         aria-label={`${label}, ${hourLabel}`}
-        className="h-9 w-auto tabular-nums"
+        className="w-22 tabular-nums"
         value={h}
         aria-invalid={invalid}
-        onChange={(e) => onChange(`${e.target.value}:${m}`)}
-      >
-        {hours.map((x) => <option key={x} value={x}>{x}</option>)}
-      </NativeSelect>
+        onValueChange={(x) => onChange(`${x}:${m}`)}
+        options={hours.map((x) => ({ value: x, label: x }))}
+      />
       <span aria-hidden className="font-medium text-muted-foreground">:</span>
-      <NativeSelect
+      <OptionSelect
         aria-label={`${label}, ${minuteLabel}`}
-        className="h-9 w-auto tabular-nums"
+        className="w-22 tabular-nums"
         value={m}
         aria-invalid={invalid}
-        onChange={(e) => onChange(`${h}:${e.target.value}`)}
-      >
-        {minutes.map((x) => <option key={x} value={x}>{x}</option>)}
-      </NativeSelect>
+        onValueChange={(x) => onChange(`${h}:${x}`)}
+        options={minutes.map((x) => ({ value: x, label: x }))}
+      />
     </div>
   );
 }
 
 function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <FieldRoot data-invalid={!!error}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {children}
-      {(error || hint) && <p className={error ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>{error ?? hint}</p>}
-    </div>
+      {error ? <FieldError>{error}</FieldError> : hint && <FieldDescription>{hint}</FieldDescription>}
+    </FieldRoot>
   );
 }

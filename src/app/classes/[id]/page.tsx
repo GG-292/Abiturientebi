@@ -1,12 +1,16 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BadgeCheck, CalendarDays, MapPin, Star, Wallet } from "lucide-react";
+import { BadgeCheck, CalendarDays, Check, MapPin, Star, Wallet } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canSeePrivate, getClassById, getSponsorsByTeacher, getTeacherSummaries, getUserStatus, toClassView } from "@/lib/classes";
-import { formatDateRange, formatPrice, glueDash } from "@/lib/format";
+import { formatDateRange, formatPrice, glueDash, initials } from "@/lib/format";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { SeatMeter } from "@/components/seat-meter";
 import { SponsorBadges } from "@/components/sponsor-badges";
 import { SubjectDot } from "@/components/classes/subject-dot";
@@ -41,130 +45,148 @@ export default async function ClassPage({ params }: PageProps<"/classes/[id]">) 
   // One action, rendered in the desktop side card and the phone bottom bar.
   const cta = (className?: string) =>
     isOwner ? (
-      <Link href={`/dashboard/teacher/classes/${c.id}/edit`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), className)}>{t("editClass")}</Link>
+      <ButtonLink href={`/dashboard/teacher/classes/${c.id}/edit`} variant="outline" size="lg" className={className}>{t("editClass")}</ButtonLink>
     ) : !user ? (
-      <Link href={`/login?next=/classes/${c.id}`} className={cn(buttonVariants({ size: "lg" }), className)}>
+      <ButtonLink href={`/login?next=/classes/${c.id}`} size="lg" className={className}>
         {full ? t("loginToJoinWaitlist") : t("loginToApply")} · {t("soon")}
-      </Link>
+      </ButtonLink>
     ) : user.role === "student" ? (
       // Applications ship in the next step; button reserved here.
       <Button disabled size="lg" className={className}>{full ? t("joinWaitlist") : t("applyCta")} · {t("soon")}</Button>
     ) : null;
 
   return (
-    <article className="mx-auto grid max-w-6xl gap-8 px-4 pt-8 pb-28 sm:pt-10 lg:grid-cols-[1fr_320px] lg:pb-10">
-      <div className="flex min-w-0 flex-col gap-8">
-        <header className="flex flex-col gap-3">
-          <div className="flex flex-wrap gap-1.5">
-            <Badge variant="secondary" className="gap-1.5"><SubjectDot subject={c.subject} />{cat(`subjects.${c.subject}`)}</Badge>
+    <article className="mx-auto grid max-w-7xl gap-10 px-4 pt-10 pb-36 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_25rem] lg:pb-20">
+      <div className="flex min-w-0 flex-col gap-10">
+        <header className="flex flex-col gap-5">
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="secondary" className="gap-2"><SubjectDot subject={c.subject} />{cat(`subjects.${c.subject}`)}</Badge>
             <Badge variant="outline">{cat(`levels.${c.targetLevel}`)}</Badge>
             <Badge variant="outline">{cat(`formats.${c.format}`)}{c.format === "offline" && c.city ? ` · ${cityLabel(cat, c.city)}` : ""}</Badge>
             {c.status !== "active" && <Badge variant="outline" className="border-dashed bg-muted text-muted-foreground">{st(c.status)}</Badge>}
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-balance">{glueDash(c.title)}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{glueDash(c.title)}</h1>
           {teacher && (
-            <div className="flex flex-col gap-2">
-              <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                <span className="font-medium">{teacher.name}</span>
-                <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-                  <BadgeCheck aria-hidden className="size-4 text-primary" />
-                  {t("verifiedTeacher")}
-                </span>
-                {teacher.ratingCount > 0 && (
-                  <span className="inline-flex items-center gap-1 text-sm text-muted-foreground tabular-nums">
-                    <span aria-hidden>·</span>
-                    <Star aria-hidden className="size-3.5 fill-current" />
-                    <span className="sr-only">{t("rating", { avg: teacher.ratingAvg.toFixed(1), count: teacher.ratingCount })}</span>
-                    <span aria-hidden>{teacher.ratingAvg.toFixed(1)} ({teacher.ratingCount})</span>
-                  </span>
-                )}
-                {teacher.city && (
-                  <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-                    <span aria-hidden>·</span>
-                    <MapPin aria-hidden className="size-3.5" />
-                    {cityLabel(cat, teacher.city)}
-                  </span>
-                )}
-              </p>
-              {teacher.bio && <p className="max-w-[65ch] text-sm text-pretty text-muted-foreground">{teacher.bio}</p>}
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-4">
+                <Avatar size="lg" aria-hidden><AvatarFallback className="text-lg">{initials(teacher.name)}</AvatarFallback></Avatar>
+                <div className="min-w-0">
+                  <p className="text-lg font-semibold">{teacher.name}</p>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <BadgeCheck aria-hidden className="size-5 text-primary" />
+                      {t("verifiedTeacher")}
+                    </span>
+                    {teacher.ratingCount > 0 && (
+                      <span className="inline-flex items-center gap-1.5 tabular-nums">
+                        <Star aria-hidden className="size-4 fill-current" />
+                        <span className="sr-only">{t("rating", { avg: teacher.ratingAvg.toFixed(1), count: teacher.ratingCount })}</span>
+                        <span aria-hidden>{teacher.ratingAvg.toFixed(1)} ({teacher.ratingCount})</span>
+                      </span>
+                    )}
+                    {teacher.city && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin aria-hidden className="size-4" />
+                        {cityLabel(cat, teacher.city)}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
+              {teacher.bio && <p className="max-w-[65ch] text-base text-pretty text-muted-foreground">{teacher.bio}</p>}
               <SponsorBadges sponsors={sponsors.get(c.teacherId) ?? []} />
             </div>
           )}
         </header>
 
-        {c.description && <p className="max-w-[70ch] whitespace-pre-line text-pretty">{c.description}</p>}
+        {c.description && <p className="max-w-[70ch] text-lg whitespace-pre-line text-pretty">{c.description}</p>}
 
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">{t("schedule")}</h2>
-          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
-            <CalendarDays aria-hidden className="size-4" />
-            {formatDateRange(c.startDate, c.endDate, locale)}
-          </p>
-          <ul className="flex flex-col gap-1 text-sm">
-            {c.slots.map((s, i) => (
-              <li key={i} className="tabular-nums">
-                <span className="inline-block min-w-28 font-medium whitespace-nowrap">{cat(`days.${s.day}`)}</span>{" "}
-                <span className="whitespace-nowrap">{s.start}–{s.end}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Card role="region" aria-labelledby="schedule">
+          <CardHeader>
+            <h2 id="schedule" className="text-2xl font-semibold">{t("schedule")}</h2>
+            <p className="inline-flex items-center gap-2.5 text-base text-muted-foreground tabular-nums">
+              <CalendarDays aria-hidden className="size-5" />
+              {formatDateRange(c.startDate, c.endDate, locale)}
+            </p>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col divide-y border-t text-lg">
+              {c.slots.map((s, i) => (
+                <li key={i} className="flex flex-wrap justify-between gap-x-6 py-4 tabular-nums last:pb-0">
+                  <span className="font-medium whitespace-nowrap">{cat(`days.${s.day}`)}</span>
+                  <span className="whitespace-nowrap">{s.start}–{s.end}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
 
-        <section className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-lg font-semibold">{t("syllabus")}</h2>
-            {c.topics.length > 0 && <span className="text-sm text-muted-foreground tabular-nums">{t("progress")}: {c.progress}%</span>}
-          </div>
-          {c.topics.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("noTopics")}</p>
-          ) : (
-            <>
-              <div className="h-1.5 rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.progress} aria-label={t("progress")}>
-                <div className="h-full rounded-full bg-primary" style={{ width: `${c.progress}%` }} />
-              </div>
-              <ol className="flex flex-col gap-1 text-sm">
-                {c.topics.map((tp, i) => (
-                  <li key={tp.id} className="flex gap-2">
-                    <span className="w-6 shrink-0 text-right text-muted-foreground tabular-nums">{i + 1}.</span>
-                    <span className={tp.done ? "text-muted-foreground line-through" : ""}>{tp.title}</span>
-                    {tp.done && <span className="sr-only">({t("done")})</span>}
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
-        </section>
+        <Card role="region" aria-labelledby="syllabus">
+          <CardHeader>
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 id="syllabus" className="text-2xl font-semibold">{t("syllabus")}</h2>
+              {c.topics.length > 0 && <span className="text-base text-muted-foreground tabular-nums">{t("progress")}: {c.progress}%</span>}
+            </div>
+          </CardHeader>
+          <CardContent>
+            {c.topics.length === 0 ? (
+              <p className="text-base text-muted-foreground">{t("noTopics")}</p>
+            ) : (
+              <>
+                <Progress value={c.progress} aria-label={t("progress")} />
+                <ol className="mt-4 flex flex-col divide-y text-base">
+                  {c.topics.map((tp, i) => (
+                    <li key={tp.id} className="flex items-start gap-3 py-3.5 last:pb-0">
+                      <span className="w-8 shrink-0 text-muted-foreground tabular-nums">{i + 1}.</span>
+                      <span className={cn("min-w-0 flex-1", tp.done && "text-muted-foreground line-through")}>{tp.title}</span>
+                      {tp.done && (
+                        <>
+                          <Check aria-hidden className="mt-0.5 size-5 shrink-0 text-success" />
+                          <span className="sr-only">({t("done")})</span>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
-      <aside className="flex h-fit flex-col gap-4 rounded-lg border p-5 lg:sticky lg:top-6">
-        <div className="flex flex-col gap-1">
-          <p className="text-2xl font-semibold tabular-nums">{price}</p>
-          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-            <Wallet aria-hidden className="mt-px size-3.5 shrink-0" />
-            {t("paymentNote")}
-          </p>
-        </div>
-        <SeatMeter active={c.activeCount} capacity={c.capacity} />
-        {(c.address || c.meetingInfo) && (
-          <div className="rounded-md bg-muted p-3 text-sm">
-            <p className="font-medium">{c.format === "online" ? t("meetingInfo") : t("address")}</p>
-            <p className="break-words">{c.format === "online" ? c.meetingInfo : c.address}</p>
-          </div>
-        )}
-        {cta("w-full")}
-        {!c.address && !c.meetingInfo && !isOwner && <p className="text-xs text-muted-foreground">{t("privateAfterApproval")}</p>}
+      <aside className="h-fit lg:sticky lg:top-24">
+        <Card>
+          <CardContent className="flex flex-col gap-6">
+            <div className="flex flex-col gap-3">
+              <p className="text-3xl font-semibold tabular-nums">{price}</p>
+              <p className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                <Wallet aria-hidden className="mt-0.5 size-5 shrink-0" />
+                {t("paymentNote")}
+              </p>
+            </div>
+            <SeatMeter active={c.activeCount} capacity={c.capacity} />
+            {(c.address || c.meetingInfo) && (
+              <Alert role="note" className="bg-muted">
+                <AlertTitle>{c.format === "online" ? t("meetingInfo") : t("address")}</AlertTitle>
+                <AlertDescription className="break-words text-foreground">{c.format === "online" ? c.meetingInfo : c.address}</AlertDescription>
+              </Alert>
+            )}
+            {cta("h-auto min-h-13 w-full px-5 py-3 text-center whitespace-normal")}
+            {!c.address && !c.meetingInfo && !isOwner && <p className="text-sm text-muted-foreground">{t("privateAfterApproval")}</p>}
+          </CardContent>
+        </Card>
       </aside>
 
       {/* Phone: keep the decision in reach while reading the syllabus. */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm lg:hidden">
-        <div className="mx-auto flex max-w-6xl items-center gap-3">
+        <div className="mx-auto flex max-w-7xl items-center gap-4">
           <div className="min-w-0 flex-1">
-            <p className="font-semibold whitespace-nowrap tabular-nums">{price}</p>
+            <p className="text-lg font-semibold whitespace-nowrap tabular-nums">{price}</p>
             <p className={cn("text-xs leading-tight tabular-nums", full ? "font-medium text-warning-foreground" : "text-muted-foreground")}>
               {full ? t("fullWaitlist") : t("seatsLeft", { count: seatsLeft })}
             </p>
           </div>
-          {cta("h-auto min-h-10 max-w-[62%] shrink-0 whitespace-normal py-2 text-center leading-tight")}
+          {cta("h-auto min-h-13 max-w-[60%] shrink px-5 py-2 text-center text-sm leading-tight whitespace-normal")}
         </div>
       </div>
     </article>

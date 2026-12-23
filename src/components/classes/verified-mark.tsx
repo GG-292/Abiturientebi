@@ -4,7 +4,7 @@ import { BadgeCheck } from "lucide-react";
 export function VerifiedMark({ label, className }: { label: string; className?: string }) {
   return (
     <span title={label} className={`inline-flex shrink-0 text-primary ${className ?? ""}`}>
-      <BadgeCheck aria-hidden className="size-4" />
+      <BadgeCheck aria-hidden className="size-5" />
       <span className="sr-only">{label}</span>
     </span>
   );

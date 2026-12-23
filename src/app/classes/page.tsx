@@ -1,22 +1,24 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { classSearchSchema, type ClassSort } from "@/lib/validation";
 import { searchClasses } from "@/lib/classes";
-import { CITIES, LEVELS, SUBJECTS } from "@/lib/catalog";
+import { CITIES, FORMATS, LEVELS, SUBJECTS } from "@/lib/catalog";
 import { ClassCard } from "@/components/class-card";
 import { cityLabel } from "@/components/classes/labels";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
+import { OptionSelect } from "@/components/option-select";
 
 type FilterKey = "q" | "subject" | "level" | "format" | "city" | "sort" | "page";
-
-const chip =
-  "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm whitespace-nowrap transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2";
-const chipOn = "border-primary bg-secondary text-secondary-foreground hover:bg-secondary";
 
 export default async function ClassesPage({ searchParams }: PageProps<"/classes">) {
   const raw = await searchParams;
@@ -39,6 +41,7 @@ export default async function ClassesPage({ searchParams }: PageProps<"/classes"
     return s ? `/classes?${s}` : "/classes";
   };
 
+  const clearHref = href({ q: undefined, subject: undefined, level: undefined, format: undefined, city: undefined });
   const toggle = (key: "level" | "format", value: string) => href({ [key]: f[key] === value ? undefined : value });
 
   const quick = [
@@ -58,6 +61,13 @@ export default async function ClassesPage({ searchParams }: PageProps<"/classes"
   // Filters hidden behind the phone disclosure (closed by default; active ones show as chips below).
   const panelCount = [f.subject, f.level, f.format, f.city].filter(Boolean).length;
 
+  const fields = [
+    { name: "subject" as const, label: t("subject"), options: SUBJECTS.map((x) => ({ value: x as string, label: cat(`subjects.${x}`) })) },
+    { name: "level" as const, label: t("level"), options: LEVELS.map((x) => ({ value: x as string, label: cat(`levels.${x}`) })) },
+    { name: "format" as const, label: t("format"), options: FORMATS.map((x) => ({ value: x as string, label: cat(`formats.${x}`) })) },
+    { name: "city" as const, label: t("city"), options: CITIES.map((x) => ({ value: x as string, label: cat(`cities.${x}`) })) },
+  ];
+
   const sorts: { value: ClassSort; label: string }[] = [
     { value: "soon", label: t("sortSoon") },
     { value: "price", label: t("sortPrice") },
@@ -76,140 +86,124 @@ export default async function ClassesPage({ searchParams }: PageProps<"/classes"
   ].filter(Boolean) as { href: string; label: string }[];
 
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 sm:py-10">
-      <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
+    <section className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
 
-      <form method="get" action="/classes" role="search" className="flex flex-col gap-3">
-        {f.sort && <input type="hidden" name="sort" value={f.sort} />}
-        <div className="flex gap-2">
-          <Label htmlFor="q" className="sr-only">{t("search")}</Label>
-          <div className="relative min-w-0 flex-1">
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input id="q" name="q" type="search" defaultValue={f.q} placeholder={t("searchPlaceholder")} className="h-9 pl-8" />
-          </div>
-          <Button type="submit" size="lg">{t("apply")}</Button>
-        </div>
+      <Card>
+        <CardContent>
+          <form method="get" action="/classes" role="search" className="flex flex-col gap-5">
+            {f.sort && <Input type="hidden" name="sort" value={f.sort} readOnly />}
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Label htmlFor="q" className="sr-only">{t("search")}</Label>
+              <InputGroup className="h-13 min-w-0 flex-1">
+                <InputGroupAddon><Search aria-hidden /></InputGroupAddon>
+                <InputGroupInput key={f.q} id="q" name="q" type="search" defaultValue={f.q} placeholder={t("searchPlaceholder")} />
+              </InputGroup>
+              <Button type="submit" size="lg">{t("apply")}</Button>
+            </div>
 
-        <ul className="flex flex-wrap gap-2" aria-label={t("quickFilters")}>
-          {quick.map((q) => {
-            const on = f[q.key] === q.value;
-            return (
-              <li key={q.value}>
-                <Link href={toggle(q.key, q.value)} aria-current={on ? "true" : undefined} className={cn(chip, on && chipOn)}>
-                  {on && <Check aria-hidden className="size-3.5" />}
-                  {q.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+            <ul className="flex flex-wrap gap-2" aria-label={t("quickFilters")}>
+              {quick.map((q) => {
+                const on = f[q.key] === q.value;
+                return (
+                  <li key={q.value}>
+                    <ButtonLink
+                      href={toggle(q.key, q.value)}
+                      aria-current={on ? "true" : undefined}
+                      variant="outline"
+                      className={on ? "rounded-full border-primary bg-secondary text-secondary-foreground hover:bg-secondary" : "rounded-full"}
+                    >
+                      {on && <Check aria-hidden />}
+                      {q.label}
+                    </ButtonLink>
+                  </li>
+                );
+              })}
+            </ul>
 
-        <details
-          className="filters-details group rounded-lg border lg:border-none lg:[&::details-content]:[content-visibility:visible] lg:[&::details-content]:h-auto"
-        >
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-medium select-none lg:hidden [&::-webkit-details-marker]:hidden">
-            <SlidersHorizontal aria-hidden className="size-4" />
-            {t("filters")}
-            {panelCount > 0 && (
-              <span className="rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground tabular-nums">{panelCount}</span>
-            )}
-            <ChevronDown aria-hidden className="ml-auto size-4 transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="grid gap-3 border-t p-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-end lg:border-none lg:p-0">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="subject">{t("subject")}</Label>
-              <NativeSelect id="subject" name="subject" defaultValue={f.subject ?? ""} className="h-9">
-                <option value="">{t("any")}</option>
-                {SUBJECTS.map((s) => <option key={s} value={s}>{cat(`subjects.${s}`)}</option>)}
-              </NativeSelect>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="level">{t("level")}</Label>
-              <NativeSelect id="level" name="level" defaultValue={f.level ?? ""} className="h-9">
-                <option value="">{t("any")}</option>
-                {LEVELS.map((l) => <option key={l} value={l}>{cat(`levels.${l}`)}</option>)}
-              </NativeSelect>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="format">{t("format")}</Label>
-              <NativeSelect id="format" name="format" defaultValue={f.format ?? ""} className="h-9">
-                <option value="">{t("any")}</option>
-                <option value="online">{cat("formats.online")}</option>
-                <option value="offline">{cat("formats.offline")}</option>
-              </NativeSelect>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="city">{t("city")}</Label>
-              <NativeSelect id="city" name="city" defaultValue={f.city ?? ""} className="h-9">
-                <option value="">{t("any")}</option>
-                {CITIES.map((c) => <option key={c} value={c}>{cat(`cities.${c}`)}</option>)}
-              </NativeSelect>
-            </div>
-            <div className="flex gap-2 sm:col-span-2 lg:col-span-1">
-              <Button type="submit" variant="outline" size="lg">{t("applyFilters")}</Button>
-              <Link href="/classes" className={buttonVariants({ variant: "ghost", size: "lg" })}>{t("reset")}</Link>
-            </div>
-          </div>
-        </details>
-      </form>
+            {/* Phones fold the filters away; from lg they are always open. hiddenUntilFound keeps
+                the fields mounted, so a search with the panel closed still submits them. */}
+            <Collapsible>
+              <CollapsibleTrigger render={<Button variant="outline" size="lg" className="group w-full justify-start px-5 lg:hidden" />}>
+                <SlidersHorizontal aria-hidden />
+                {t("filters")}
+                {panelCount > 0 && <Badge className="tabular-nums">{panelCount}</Badge>}
+                <ChevronDown aria-hidden className="ml-auto transition-transform group-aria-expanded:rotate-180" />
+              </CollapsibleTrigger>
+              <CollapsibleContent hiddenUntilFound className="lg:block lg:[content-visibility:visible]">
+                <div className="grid grid-cols-1 gap-5 pt-5 sm:grid-cols-2 lg:grid-cols-4 lg:border-t lg:pt-6">
+                  {fields.map((x) => (
+                    <Field key={x.name} className="min-w-0">
+                      <FieldLabel htmlFor={x.name}>{x.label}</FieldLabel>
+                      <OptionSelect key={f[x.name]} id={x.name} name={x.name} defaultValue={f[x.name] ?? ""} options={[{ value: "", label: t("any") }, ...x.options]} />
+                    </Field>
+                  ))}
+                  <div className="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-4">
+                    <Button type="submit">{t("applyFilters")}</Button>
+                    <ButtonLink href="/classes" variant="ghost">{t("reset")}</ButtonLink>
+                  </div>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          </form>
+        </CardContent>
+      </Card>
 
-      <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <h2 className="font-sans text-sm font-medium tabular-nums" aria-live="polite">{t("results", { count: result.total })}</h2>
-        {result.total > 1 && <nav aria-label={t("sort")} className="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm">
-          <span className="mr-1 text-muted-foreground">{t("sort")}:</span>
-          {sorts.map((s) => (
-            <Link
-              key={s.value}
-              href={href({ sort: s.value })}
-              aria-current={sort === s.value ? "true" : undefined}
-              className={cn(
-                "rounded-md px-2 py-1 whitespace-nowrap hover:bg-muted",
-                sort === s.value ? "bg-secondary font-medium text-secondary-foreground" : "text-muted-foreground",
-              )}
-            >
-              {s.label}
-            </Link>
-          ))}
-        </nav>}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <h2 className="text-2xl font-semibold tabular-nums" aria-live="polite">{t("results", { count: result.total })}</h2>
+        {result.total > 1 && (
+          <nav aria-label={t("sort")} className="flex flex-wrap items-center gap-1">
+            <span className="mr-2 text-sm text-muted-foreground">{t("sort")}:</span>
+            {sorts.map((x) => (
+              <ButtonLink
+                key={x.value}
+                href={href({ sort: x.value })}
+                aria-current={sort === x.value ? "true" : undefined}
+                variant={sort === x.value ? "secondary" : "ghost"}
+                className={sort === x.value ? "px-4" : "px-4 text-muted-foreground"}
+              >
+                {x.label}
+              </ButtonLink>
+            ))}
+          </nav>
+        )}
       </div>
 
       {active.length > 0 && (
-        <ul className="-mt-1 flex flex-wrap items-center gap-2" aria-label={t("activeFilters")}>
+        <ul className="-mt-3 flex flex-wrap items-center gap-2" aria-label={t("activeFilters")}>
           {active.map((a) => (
             <li key={a.key}>
-              <Link href={href({ [a.key]: undefined })} className={cn(chip, "h-7 bg-secondary pr-2 text-secondary-foreground")} aria-label={t("removeFilter", { label: a.label })}>
-                <span className="max-w-48 truncate">{a.label}</span>
-                <X aria-hidden className="size-3.5" />
-              </Link>
+              <ButtonLink href={href({ [a.key]: undefined })} variant="secondary" size="sm" className="rounded-full" aria-label={t("removeFilter", { label: a.label })}>
+                <span className="max-w-56 truncate">{a.label}</span>
+                <X aria-hidden />
+              </ButtonLink>
             </li>
           ))}
           {active.length > 1 && (
-            <li>
-              <Link href={href({ q: undefined, subject: undefined, level: undefined, format: undefined, city: undefined })} className="px-1 text-sm text-muted-foreground underline hover:text-foreground">
-                {t("clearAll")}
-              </Link>
-            </li>
+            <li><ButtonLink href={clearHref} variant="link" size="sm">{t("clearAll")}</ButtonLink></li>
           )}
         </ul>
       )}
 
       {result.classes.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-12 text-center">
-          <p className="text-muted-foreground">{t("empty")}</p>
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon"><Search aria-hidden /></EmptyMedia>
+            <EmptyTitle>{t("empty")}</EmptyTitle>
+            {active.length > 0 && <EmptyDescription className="text-base">{t("emptyHint")}</EmptyDescription>}
+          </EmptyHeader>
           {active.length > 0 && (
-            <>
-              <p className="text-sm">{t("emptyHint")}</p>
+            <EmptyContent>
               <ul className="flex flex-wrap justify-center gap-2">
-                {recovery.map((r) => (
-                  <li key={r.label}><Link href={r.href} className={chip}>{r.label}</Link></li>
+                {[...recovery, { href: clearHref, label: t("clearAll") }].map((r) => (
+                  <li key={r.label}><ButtonLink href={r.href} variant="outline" className="rounded-full">{r.label}</ButtonLink></li>
                 ))}
-                <li><Link href={href({ q: undefined, subject: undefined, level: undefined, format: undefined, city: undefined })} className={chip}>{t("clearAll")}</Link></li>
               </ul>
-            </>
+            </EmptyContent>
           )}
-        </div>
+        </Empty>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {result.classes.map((c) => (
             <ClassCard key={c.id} c={c} teacher={result.teachers.get(c.teacherId)} sponsors={result.sponsors.get(c.teacherId) ?? []} />
           ))}
@@ -217,19 +211,21 @@ export default async function ClassesPage({ searchParams }: PageProps<"/classes"
       )}
 
       {result.pages > 1 && (
-        <nav className="flex items-center justify-center gap-2" aria-label={t("pagination")}>
-          {f.page > 1 && (
-            <Link className={buttonVariants({ variant: "outline", size: "icon" })} href={href({ page: f.page - 1 })} aria-label={t("prevPage")}>
-              <ChevronLeft aria-hidden />
-            </Link>
-          )}
-          <span className="text-sm tabular-nums">{f.page} / {result.pages}</span>
-          {f.page < result.pages && (
-            <Link className={buttonVariants({ variant: "outline", size: "icon" })} href={href({ page: f.page + 1 })} aria-label={t("nextPage")}>
-              <ChevronRight aria-hidden />
-            </Link>
-          )}
-        </nav>
+        <Pagination aria-label={t("pagination")}>
+          <PaginationContent className="gap-4">
+            {f.page > 1 && (
+              <PaginationItem>
+                <PaginationLink isActive aria-current={undefined} size="icon-lg" href={href({ page: f.page - 1 })} aria-label={t("prevPage")}><ChevronLeft aria-hidden /></PaginationLink>
+              </PaginationItem>
+            )}
+            <PaginationItem className="text-lg tabular-nums">{f.page} / {result.pages}</PaginationItem>
+            {f.page < result.pages && (
+              <PaginationItem>
+                <PaginationLink isActive aria-current={undefined} size="icon-lg" href={href({ page: f.page + 1 })} aria-label={t("nextPage")}><ChevronRight aria-hidden /></PaginationLink>
+              </PaginationItem>
+            )}
+          </PaginationContent>
+        </Pagination>
       )}
     </section>
   );

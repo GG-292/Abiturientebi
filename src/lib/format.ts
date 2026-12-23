@@ -23,3 +23,6 @@ export function formatPrice(amount: number) {
 
 /** Keep " — " attached to the word before it so a line never starts with a dash. */
 export const glueDash = (s: string) => s.replace(/ ([—–]) /g, " $1 ");
+
+export const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";

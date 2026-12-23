@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { SUBJECT_INK, WEEKDAYS } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
 import type { TimetableBlock } from "@/lib/home";
+import { CalendarDays } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 
 // One hour = two notebook squares, so blocks sit on the ruling.
-const HOUR_PX = 40;
+const HOUR_PX = 56;
 const PHONE_MAX = 6;
 const SQUARE = `${HOUR_PX / 2}px ${HOUR_PX / 2}px`;
 
@@ -16,10 +21,13 @@ export async function WeekTimetable({ blocks }: { blocks: TimetableBlock[] }) {
 
   if (!blocks.length) {
     return (
-      <div className="rounded-lg border bg-card px-5 py-12 text-center">
-        <p className="font-medium">{t("timetable.emptyTitle")}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{t("timetable.emptyBody")}</p>
-      </div>
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon"><CalendarDays aria-hidden /></EmptyMedia>
+          <EmptyTitle>{t("timetable.emptyTitle")}</EmptyTitle>
+          <EmptyDescription className="text-base">{t("timetable.emptyBody")}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
@@ -35,21 +43,21 @@ export async function WeekTimetable({ blocks }: { blocks: TimetableBlock[] }) {
     `${b.title}, ${cat(`days.${b.day}`)} ${b.start}–${b.end}${place(b) ? `, ${place(b)}` : ""}`;
 
   return (
-    <div className="overflow-hidden rounded-lg border bg-card shadow-[0_1px_2px_oklch(0.36_0.12_262/0.06),0_8px_24px_-12px_oklch(0.36_0.12_262/0.18)]">
+    <Card className="gap-0 py-0 text-foreground shadow-[0_1px_2px_oklch(0.36_0.12_262/0.06),0_8px_24px_-12px_oklch(0.36_0.12_262/0.18)]">
       {/* md+: week grid */}
       <div className="hidden md:block">
-        <div className="grid grid-cols-[3rem_repeat(7,minmax(0,1fr))] border-b bg-card text-xs font-medium text-muted-foreground">
+        <div className="grid grid-cols-[4rem_repeat(7,minmax(0,1fr))] border-b bg-card text-sm font-medium text-muted-foreground">
           <span />
           {WEEKDAYS.map((d) => (
-            <span key={d} className="border-l py-2 text-center">{cat(`daysShort.${d}`)}</span>
+            <span key={d} className="border-l py-3 text-center">{cat(`daysShort.${d}`)}</span>
           ))}
         </div>
-        <div className="bg-grid-paper grid grid-cols-[3rem_repeat(7,minmax(0,1fr))]" style={{ backgroundSize: SQUARE }}>
+        <div className="bg-grid-paper grid grid-cols-[4rem_repeat(7,minmax(0,1fr))]" style={{ backgroundSize: SQUARE }}>
           <div className="relative" style={{ height }}>
             {hours.map((h, i) => (
               <span
                 key={h}
-                className="absolute right-1.5 -translate-y-1/2 text-[11px] tabular-nums text-muted-foreground first:translate-y-0"
+                className="absolute right-2 -translate-y-1/2 text-xs tabular-nums text-muted-foreground first:translate-y-0"
                 style={{ top: i * HOUR_PX + (i === 0 ? 3 : 0) }}
               >
                 {h}:00
@@ -70,7 +78,7 @@ export async function WeekTimetable({ blocks }: { blocks: TimetableBlock[] }) {
                       href={`/classes/${b.classId}`}
                       aria-label={label(b)}
                       title={label(b)}
-                      className="absolute overflow-hidden rounded-md border px-1.5 py-1 text-xs leading-tight text-foreground transition-[box-shadow,transform] duration-150 ease-out hover:z-10 hover:-translate-y-px hover:shadow-md focus-visible:z-10 focus-visible:outline-2"
+                      className={cn("absolute overflow-hidden rounded-md border py-2 text-xs leading-snug text-foreground transition-[box-shadow,transform] duration-150 ease-out hover:z-10 hover:-translate-y-px hover:shadow-md focus-visible:z-10 focus-visible:outline-2", b.lanes > 1 ? "px-1.5" : "px-2.5")}
                       style={{
                         top: top + 1,
                         height: h - 2,
@@ -80,9 +88,9 @@ export async function WeekTimetable({ blocks }: { blocks: TimetableBlock[] }) {
                         borderColor: tint(ink, 45),
                       }}
                     >
-                      <span className="flex items-center gap-1">
-                        <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: ink }} />
-                        <span className={b.lanes > 1 ? "min-w-0 font-semibold break-words" : "truncate font-semibold"}>{cat(`subjects.${b.subject}`)}</span>
+                      <span className="flex items-center gap-1.5">
+                        {b.lanes === 1 && <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: ink }} />}
+                        <span className="truncate font-semibold">{cat(`subjects.${b.subject}`)}</span>
                       </span>
                       {b.lanes > 1 ? (
                         // half-width lane: stack times instead of cutting them off; place stays in aria-label/title
@@ -104,9 +112,9 @@ export async function WeekTimetable({ blocks }: { blocks: TimetableBlock[] }) {
       {/* phones: day agenda, capped so the page reaches the groups quickly */}
       <ol className="bg-grid-paper divide-y md:hidden">
         {WEEKDAYS.filter((d) => phoneBlocks.some((b) => b.day === d)).map((d) => (
-          <li key={d} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-2 px-3 py-2.5">
-            <span className="pt-2 text-xs font-semibold text-muted-foreground">{cat(`daysShort.${d}`)}</span>
-            <ul className="flex flex-col gap-1.5">
+          <li key={d} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-2 px-4 py-3">
+            <span className="pt-4 text-sm font-semibold text-muted-foreground">{cat(`daysShort.${d}`)}</span>
+            <ul className="flex flex-col gap-2">
               {phoneBlocks
                 .filter((b) => b.day === d)
                 .map((b) => {
@@ -116,14 +124,13 @@ export async function WeekTimetable({ blocks }: { blocks: TimetableBlock[] }) {
                       <Link
                         href={`/classes/${b.classId}`}
                         aria-label={label(b)}
-                        className="flex min-h-11 items-center gap-2.5 rounded-md border px-2.5 py-1.5 text-sm active:translate-y-px"
+                        className="flex min-h-15 items-center gap-3 rounded-md border px-3.5 py-2.5 text-base active:translate-y-px"
                         style={{ background: tint(ink, 11), borderColor: tint(ink, 40) }}
                       >
-                        <span className="w-[5.6rem] shrink-0 text-xs tabular-nums text-muted-foreground">{b.start}–{b.end}</span>
-                        <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: ink }} />
+                        <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: ink }} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{cat(`subjects.${b.subject}`)}</span>
-                          <span className="block truncate text-xs text-muted-foreground">{place(b)}</span>
+                          <span className="block truncate text-sm tabular-nums text-muted-foreground">{b.start}–{b.end} · {place(b)}</span>
                         </span>
                       </Link>
                     </li>
@@ -134,10 +141,10 @@ export async function WeekTimetable({ blocks }: { blocks: TimetableBlock[] }) {
         ))}
       </ol>
       {hiddenOnPhone > 0 && (
-        <Link href="/classes" className="flex items-center justify-center border-t px-3 py-3 text-sm font-medium text-primary md:hidden">
+        <ButtonLink href="/classes" variant="ghost" className="h-auto min-h-14 rounded-none border-t border-t-border whitespace-normal py-3 text-primary md:hidden">
           {t("timetable.more", { count: hiddenOnPhone })}
-        </Link>
+        </ButtonLink>
       )}
-    </div>
+    </Card>
   );
 }

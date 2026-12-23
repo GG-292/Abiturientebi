@@ -15,8 +15,7 @@ export function LocaleSwitcher() {
   return (
     <Button
       variant="ghost"
-      size="sm"
-      className="h-10 text-muted-foreground sm:h-7"
+      className="px-3 text-muted-foreground md:px-4"
       disabled={pending}
       onClick={() => start(async () => { await setLocale(next); router.refresh(); })}
       aria-label={t("switchLanguage")}

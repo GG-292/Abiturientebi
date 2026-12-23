@@ -1,17 +1,20 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 export function LogoutButton({
   label,
   variant = "ghost",
+  size = "default",
   className,
   onDone,
 }: {
   label: string;
   variant?: "ghost" | "outline";
+  size?: "default" | "lg";
   className?: string;
   onDone?: () => void;
 }) {
@@ -20,7 +23,7 @@ export function LogoutButton({
   return (
     <Button
       variant={variant}
-      size="sm"
+      size={size}
       className={className}
       disabled={pending}
       onClick={async () => {
@@ -32,7 +35,7 @@ export function LogoutButton({
         router.refresh();
       }}
     >
-      {pending ? <Loader2 className="animate-spin" aria-hidden /> : <LogOut aria-hidden />}
+      {pending ? <Spinner aria-hidden /> : <LogOut aria-hidden />}
       {label}
     </Button>
   );
