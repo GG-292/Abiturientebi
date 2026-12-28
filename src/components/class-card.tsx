@@ -3,7 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { CalendarClock, Star } from "lucide-react";
 import type { ClassView, SponsorBadge, TeacherSummary } from "@/lib/classes";
 import { formatPrice, glueDash, initials } from "@/lib/format";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { imageVariant } from "@/lib/image-url";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { SeatMeter } from "./seat-meter";
 import { SponsorBadges } from "./sponsor-badges";
@@ -42,7 +43,10 @@ export async function ClassCard({ c, teacher, sponsors }: { c: ClassView; teache
       <CardContent className="flex flex-1 flex-col gap-5">
         {teacher && (
           <div className="flex items-center gap-3">
-            <Avatar aria-hidden><AvatarFallback>{initials(teacher.name)}</AvatarFallback></Avatar>
+            <Avatar aria-hidden>
+              {teacher.avatarUrl && <AvatarImage src={imageVariant(teacher.avatarUrl, 96)} alt="" />}
+              <AvatarFallback>{initials(teacher.name)}</AvatarFallback>
+            </Avatar>
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-base font-medium">
                 <span className="truncate">{teacher.name}</span>

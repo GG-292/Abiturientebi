@@ -6,7 +6,8 @@ import { canSeePrivate, getClassById, getSponsorsByTeacher, getTeacherSummaries,
 import { formatDateRange, formatPrice, glueDash, initials } from "@/lib/format";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { imageVariant } from "@/lib/image-url";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -69,7 +70,10 @@ export default async function ClassPage({ params }: PageProps<"/classes/[id]">) 
           {teacher && (
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-4">
-                <Avatar size="lg" aria-hidden><AvatarFallback className="text-lg">{initials(teacher.name)}</AvatarFallback></Avatar>
+                <Avatar size="lg" aria-hidden>
+                  {teacher.avatarUrl && <AvatarImage src={imageVariant(teacher.avatarUrl, 128)} alt="" />}
+                  <AvatarFallback className="text-lg">{initials(teacher.name)}</AvatarFallback>
+                </Avatar>
                 <div className="min-w-0">
                   <p className="text-lg font-semibold">{teacher.name}</p>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">

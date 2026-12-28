@@ -28,3 +28,18 @@ test("5 requests every minute are never blocked", async (t) => {
   t.mock.timers.tick(MIN + 1);
   assert.equal(await hit("3.3.3.3", 5), false);
 });
+
+test("uploads: 6th in a minute waits; other users are not affected; IP cap covers many accounts", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"] });
+  const { uploadRateLimited } = await import("./rate-limit.ts");
+  const req = (ip) => new Request("http://n", { headers: { "x-forwarded-for": ip } });
+  for (let i = 0; i < 5; i++) assert.equal(await uploadRateLimited("user-a", req("3.3.3.3")), 0);
+  const wait = await uploadRateLimited("user-a", req("3.3.3.3"));
+  assert.ok(wait > 0 && wait <= 600, `blocked for up to 10 minutes, got ${wait}s`);
+  assert.equal(await uploadRateLimited("user-b", req("4.4.4.4")), 0);
+  // 60 an hour per IP, spread over fresh accounts so no per-user limit trips first.
+  let blocked = 0;
+  for (let i = 0; i < 60; i++) blocked = await uploadRateLimited(`many-${i}`, req("5.5.5.5"));
+  assert.equal(blocked, 0);
+  assert.ok((await uploadRateLimited("many-new", req("5.5.5.5"))) > 0);
+});

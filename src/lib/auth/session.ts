@@ -33,7 +33,7 @@ export async function getCurrentUser() {
   await connectDB();
   const user = await UserModel.findById(session.sub).lean();
   if (!user || user.status === "banned") return null;
-  return { id: String(user._id), email: user.email, name: user.name, role: user.role, status: user.status, locale: user.locale };
+  return { id: String(user._id), email: user.email, name: user.name, role: user.role, status: user.status, locale: user.locale, avatarUrl: user.avatar?.url ?? null };
 }
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;

@@ -69,12 +69,12 @@ export async function getSponsorsByTeacher(teacherIds: string[]): Promise<Map<st
   return map;
 }
 
-export type TeacherSummary = { id: string; name: string; city: string; ratingAvg: number; ratingCount: number; bio: string };
+export type TeacherSummary = { id: string; name: string; avatarUrl: string | null; city: string; ratingAvg: number; ratingCount: number; bio: string };
 
 export async function getTeacherSummaries(teacherIds: string[]): Promise<Map<string, TeacherSummary>> {
   await connectDB();
   const [users, profiles] = await Promise.all([
-    UserModel.find({ _id: { $in: teacherIds } }).select("name").lean(),
+    UserModel.find({ _id: { $in: teacherIds } }).select("name avatar").lean(),
     TeacherProfileModel.find({ userId: { $in: teacherIds } }).lean(),
   ]);
   const prof = new Map(profiles.map((p) => [String(p.userId), p]));
@@ -83,7 +83,7 @@ export async function getTeacherSummaries(teacherIds: string[]): Promise<Map<str
       const p = prof.get(String(u._id));
       return [
         String(u._id),
-        { id: String(u._id), name: u.name, city: p?.city ?? "", ratingAvg: p?.ratingAvg ?? 0, ratingCount: p?.ratingCount ?? 0, bio: p?.bio ?? "" },
+        { id: String(u._id), name: u.name, avatarUrl: u.avatar?.url ?? null, city: p?.city ?? "", ratingAvg: p?.ratingAvg ?? 0, ratingCount: p?.ratingCount ?? 0, bio: p?.bio ?? "" },
       ];
     }),
   );
